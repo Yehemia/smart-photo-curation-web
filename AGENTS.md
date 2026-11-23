@@ -24,10 +24,17 @@ Web frontend untuk aplikasi **Smart Photo Curation Assistant**, platform berbasi
 smart-photo-curation-web/
 ├── app/               # Next.js App Router (pages, layouts, route handlers)
 ├── components/        # Reusable UI components
-│   ├── ui/            # Primitive/base components (button, modal, etc.)
-│   └── curation/      # Feature-specific components for photo curation
-├── lib/               # Utility functions, API clients, helpers
+│   ├── ui/            # shadcn/ui + Animate UI base primitives (button, badge, dialog, etc.)
+│   ├── layout/        # App shell layout (Sidebar, Topbar, Breadcrumb)
+│   └── shared/        # Shared UI blocks (ThemeToggle, MotionProvider, etc.)
+├── features/          # Feature modules (auth, projects, uploads, gallery, curation, exports)
+├── lib/               # Utility functions, theme helpers, env & API clients
 ├── hooks/             # Custom React hooks
+├── services/          # Backend API service adapters
+├── types/             # Shared TypeScript domain types
+├── utils/             # Pure formatting & helper utilities
+├── docs/              # Product & Technical documentation (PRD.md, TDD.md)
+├── DESIGN.md          # Single source of truth for SPCA Design System & tokens
 └── public/            # Static assets
 ```
 
@@ -50,8 +57,8 @@ Setiap agent **WAJIB** melakukan git commit setiap kali menyelesaikan unit perub
 - **Server Components by Default:** Gunakan Server Components kecuali interaktivitas (event listener, state, browser APIs) memang membutuhkan `'use client'`.
 - **Modern Web & Tailwind v4:** Gunakan class modern Tailwind CSS v4. Hindari inline styling acak.
 - **UI & UX Quality (Anti-Slop):**
-  - Desain harus profesional, unik, dan intentional (ikuti skill `design-taste-frontend` & `antislop-ui`).
-  - Perhatikan aksesibilitas kontras teks, keyboard navigation, dan mobile responsiveness (`antislop-human`, `antislop-layoutmobile`).
+  - Sebelum membangun atau memodifikasi UI, baca `DESIGN.md` untuk arah visual, token warna, tipografi, dan komponen SPCA, lalu terapkan filter `antislop` (`antislop-ui`, `antislop-human`, `antislop-layoutmobile`).
+  - Gunakan **Phosphor Icons** (`@phosphor-icons/react`) dan primitif animasi **Animate UI** (`@animate-ui/react`) dengan tetap mematuhi `prefers-reduced-motion`.
   - Hindari komentar AI generic/redundant di kode (ikuti `antislop-code`).
 - **Data Fetching:** Gunakan Next.js native `fetch` dengan caching/revalidation yang tepat.
 

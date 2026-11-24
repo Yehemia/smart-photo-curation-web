@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans, IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { MotionProvider } from "@/components/shared/motion-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthProvider } from "@/features/auth/auth-provider";
 import { DEFAULT_THEME, THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -53,7 +54,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Lewati ke konten utama
         </a>
         <MotionProvider>
-          <TooltipProvider>{children}</TooltipProvider>
+          <TooltipProvider>
+            <AuthProvider>{children}</AuthProvider>
+          </TooltipProvider>
         </MotionProvider>
       </body>
     </html>

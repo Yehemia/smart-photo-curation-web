@@ -1,5 +1,5 @@
-import { DesignSystemWorkbench } from "@/components/shared/design-system-workbench";
+import { EntryRedirect } from "@/features/auth/auth-guard";
 
-export default function HomePage() {
-  return <DesignSystemWorkbench />;
+export default function RootEntryPage() {
+  return <EntryRedirect />;
 }

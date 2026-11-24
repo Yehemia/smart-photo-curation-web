@@ -32,46 +32,32 @@ export function BrandWordmark({
   }
 
   const isAuth = variant === "auth";
+  const imgSizeClass = isAuth ? "h-9 w-auto sm:h-10" : "h-9 w-auto";
+  const imgWidth = isAuth ? 150 : 142;
+  const imgHeight = isAuth ? 40 : 38;
 
   return (
     <div className={cn("flex flex-col items-start gap-1", className)}>
       <Image
-        src={
-          isAuth
-            ? "/spca-logo-primary-with-tagline.svg"
-            : "/spca-logo-horizontal-on-dark.svg"
-        }
+        src="/spca-logo-horizontal-on-dark.svg"
         alt="SPCA - Smart Photo Curation Assistant"
-        width={isAuth ? 165 : 142}
-        height={isAuth ? 44 : 38}
+        width={imgWidth}
+        height={imgHeight}
         unoptimized
         priority
-        className={cn(
-          "hidden w-auto dark:block",
-          isAuth ? "h-10 sm:h-11" : "h-9"
-        )}
+        className={cn("hidden dark:block", imgSizeClass)}
       />
       <Image
         src="/spca-logo-horizontal-on-light.svg"
         alt="SPCA - Smart Photo Curation Assistant"
-        width={142}
-        height={38}
+        width={imgWidth}
+        height={imgHeight}
         unoptimized
         priority
-        className={cn(
-          "block w-auto dark:hidden",
-          isAuth ? "h-9 sm:h-10" : "h-9"
-        )}
+        className={cn("block dark:hidden", imgSizeClass)}
       />
       {subtitle ? (
-        <span
-          className={cn(
-            "block truncate text-xs opacity-75",
-            isAuth && "dark:hidden"
-          )}
-        >
-          {subtitle}
-        </span>
+        <span className="block truncate text-xs opacity-75">{subtitle}</span>
       ) : null}
     </div>
   );

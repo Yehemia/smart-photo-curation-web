@@ -1,4 +1,4 @@
-export type ThemePreference = "dark" | "light" | "system";
+export type ThemePreference = "dark" | "light";
 
 export type CurationStatus = "pending" | "keep" | "reject";
 

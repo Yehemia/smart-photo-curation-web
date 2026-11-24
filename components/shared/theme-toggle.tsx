@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useSyncExternalStore } from "react";
-import { Monitor, Moon, Sun } from "@phosphor-icons/react";
+import { Moon, Sun } from "@phosphor-icons/react";
 import { cn } from "cn";
 import {
   applyThemeToDocument,
@@ -21,7 +21,6 @@ const THEME_OPTIONS: ReadonlyArray<{
 }> = [
   { value: "dark", label: "Dark", Icon: Moon },
   { value: "light", label: "Light", Icon: Sun },
-  { value: "system", label: "System", Icon: Monitor },
 ];
 
 function subscribeTheme(onStoreChange: () => void) {
@@ -46,30 +45,11 @@ function getThemeServerSnapshot(): ThemePreference {
   return DEFAULT_THEME;
 }
 
-function subscribeOsDark(onStoreChange: () => void) {
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
-  media.addEventListener("change", onStoreChange);
-  return () => media.removeEventListener("change", onStoreChange);
-}
-
-function getOsDarkSnapshot(): boolean {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches;
-}
-
-function getOsDarkServerSnapshot(): boolean {
-  return true;
-}
-
 export function ThemeToggle({ className }: { className?: string }) {
   const theme = useSyncExternalStore(
     subscribeTheme,
     getThemeSnapshot,
     getThemeServerSnapshot
-  );
-  const osPrefersDark = useSyncExternalStore(
-    subscribeOsDark,
-    getOsDarkSnapshot,
-    getOsDarkServerSnapshot
   );
 
   // Re-apply theme attribute on client mount/StrictMode remount without calling setState.
@@ -94,10 +74,6 @@ export function ThemeToggle({ className }: { className?: string }) {
     >
       {THEME_OPTIONS.map(({ value, label, Icon }) => {
         const active = theme === value;
-        const accessibleLabel =
-          value === "system"
-            ? `System (saat ini ${osPrefersDark ? "Dark" : "Light"})`
-            : `Tema ${label}`;
 
         return (
           <button
@@ -105,7 +81,7 @@ export function ThemeToggle({ className }: { className?: string }) {
             type="button"
             onClick={() => handleSelect(value)}
             aria-pressed={active}
-            aria-label={accessibleLabel}
+            aria-label={`Tema ${label}`}
             className={cn(
               "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-sm px-3 py-1.5 text-sm font-medium transition-colors sm:min-h-9",
               active

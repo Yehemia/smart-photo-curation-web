@@ -4,11 +4,10 @@ export const THEME_STORAGE_KEY = "spca-theme";
 export const DEFAULT_THEME: ThemePreference = "dark";
 
 export function isThemePreference(value: string | null): value is ThemePreference {
-  return value === "dark" || value === "light" || value === "system";
+  return value === "dark" || value === "light";
 }
 
 export function getColorSchemeMetaContent(theme: ThemePreference): string {
-  if (theme === "system") return "light dark";
   return theme;
 }
 
@@ -44,4 +43,4 @@ export function persistTheme(theme: ThemePreference): void {
   }
 }
 
-export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_STORAGE_KEY}");var v=(t==="dark"||t==="light"||t==="system")?t:"${DEFAULT_THEME}";document.documentElement.setAttribute("data-theme",v);var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=v==="system"?"light dark":v;}catch(e){}})();`;
+export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_STORAGE_KEY}");var v=(t==="dark"||t==="light")?t:"${DEFAULT_THEME}";document.documentElement.setAttribute("data-theme",v);var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=v;}catch(e){}})();`;

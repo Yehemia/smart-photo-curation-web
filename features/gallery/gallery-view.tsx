@@ -23,74 +23,17 @@ import { GalleryFilterBar } from "@/features/gallery/gallery-filter-bar";
 import { PhotoCard } from "@/features/gallery/photo-card";
 import { useProcessingPoll } from "@/hooks/use-processing-poll";
 import { ApiClientError } from "@/lib/api-client";
+import {
+  buildFilterSearchParams,
+  parseFiltersFromSearchParams,
+} from "@/lib/gallery-filters";
 import { photosService } from "@/services/photos.service";
 import { projectsService } from "@/services/projects.service";
-import {
-  EXPRESSION_LABELS,
-  type CurationStatus,
-  type ExpressionLabel,
-  type ProcessingStatus,
-} from "@/types/curation";
-import type {
-  FacePresenceFilter,
-  Photo,
-  PhotoFilterParams,
-} from "@/types/photo";
+import type { CurationStatus } from "@/types/curation";
+import type { Photo, PhotoFilterParams } from "@/types/photo";
 import type { Project } from "@/types/project";
 
 const PAGE_SIZE = 24;
-
-function parseFiltersFromSearchParams(
-  searchParams: ReturnType<typeof useSearchParams>
-): PhotoFilterParams {
-  const projectId = searchParams.get("projectId") || undefined;
-  const rawExp = searchParams.get("expression");
-  const expression =
-    rawExp && EXPRESSION_LABELS.includes(rawExp as ExpressionLabel)
-      ? (rawExp as ExpressionLabel)
-      : undefined;
-
-  const rawCur = searchParams.get("curation");
-  const curationStatus =
-    rawCur === "pending" || rawCur === "keep" || rawCur === "reject"
-      ? (rawCur as CurationStatus)
-      : undefined;
-
-  const rawProc = searchParams.get("processing");
-  const processingStatus =
-    rawProc === "uploading" ||
-    rawProc === "queued" ||
-    rawProc === "processing" ||
-    rawProc === "completed" ||
-    rawProc === "failed"
-      ? (rawProc as ProcessingStatus)
-      : undefined;
-
-  const rawFace = searchParams.get("hasFace");
-  const hasFace: FacePresenceFilter | undefined =
-    rawFace === "with_faces" || rawFace === "no_faces" ? rawFace : undefined;
-
-  return {
-    projectId,
-    expression,
-    curationStatus,
-    processingStatus,
-    hasFace,
-  };
-}
-
-function buildFilterSearchParams(filters: PhotoFilterParams): URLSearchParams {
-  const next = new URLSearchParams();
-  if (filters.projectId) next.set("projectId", filters.projectId);
-  if (filters.expression) next.set("expression", filters.expression);
-  if (filters.curationStatus) next.set("curation", filters.curationStatus);
-  if (filters.processingStatus)
-    next.set("processing", filters.processingStatus);
-  if (filters.hasFace && filters.hasFace !== "all") {
-    next.set("hasFace", filters.hasFace);
-  }
-  return next;
-}
 
 interface GalleryLoadState {
   status: "loading" | "ready" | "error";

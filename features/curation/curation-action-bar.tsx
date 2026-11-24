@@ -76,7 +76,9 @@ export function CurationActionBar({
             aria-pressed={isActive}
             onClick={() => onChange(value)}
             className={cn(
-              isCompact && "min-h-11 flex-1 gap-1 px-2 text-xs sm:min-h-9",
+              isCompact
+                ? "min-h-11 flex-1 gap-1 px-2 text-xs sm:min-h-9"
+                : "min-h-11 sm:min-h-10",
               isActive && activeClass
             )}
           >

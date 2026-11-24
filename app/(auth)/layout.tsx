@@ -13,7 +13,10 @@ export default function AuthLayout({
       <header className="border-b border-border bg-background">
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href="/login" className="rounded-md p-1">
-            <BrandWordmark subtitle="Smart Photo Curation Assistant" />
+            <BrandWordmark
+              variant="auth"
+              subtitle="Smart Photo Curation Assistant"
+            />
           </Link>
           <ThemeToggle />
         </div>

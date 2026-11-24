@@ -1,0 +1,684 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import {
+  ArrowClockwise,
+  ArrowCounterClockwise,
+  DownloadSimple,
+  Export,
+  FolderSimple,
+  Funnel,
+  WarningCircle,
+  X,
+} from "@phosphor-icons/react";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from "@/components/shared/page-state";
+import { ExportStatusBadge } from "@/components/shared/status-badge";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { CreateExportDialog } from "@/features/exports/create-export-dialog";
+import { useProcessingPoll } from "@/hooks/use-processing-poll";
+import { ApiClientError } from "@/lib/api-client";
+import { exportsService } from "@/services/exports.service";
+import { projectsService } from "@/services/projects.service";
+import type { ExportDownloadResponse, ExportJob } from "@/types/export";
+import type { Project } from "@/types/project";
+import { formatDateTime } from "@/utils/format";
+
+interface ExportsLoadState {
+  status: "loading" | "ready" | "error";
+  items: ExportJob[];
+  total: number;
+  errorMessage: string | null;
+}
+
+export function ExportsView() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const filterProjectId = searchParams.get("projectId") || "";
+
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [state, setState] = useState<ExportsLoadState>({
+    status: "loading",
+    items: [],
+    total: 0,
+    errorMessage: null,
+  });
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [downloadingIds, setDownloadingIds] = useState<Record<string, boolean>>(
+    {}
+  );
+  const [retryingIds, setRetryingIds] = useState<Record<string, boolean>>({});
+  const [downloadLinks, setDownloadLinks] = useState<
+    Record<string, ExportDownloadResponse>
+  >({});
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    projectsService
+      .listProjects({ page: 1, pageSize: 100 }, controller.signal)
+      .then((res) => {
+        if (!controller.signal.aborted) {
+          setProjects(res.items);
+        }
+      })
+      .catch(() => {
+        // Project options degrade cleanly if project list fails.
+      });
+    return () => controller.abort();
+  }, []);
+
+  const projectNameById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const project of projects) {
+      map.set(project.id, project.name);
+    }
+    return map;
+  }, [projects]);
+
+  const loadExports = useCallback(
+    async (mode: "replace" | "refresh" = "replace", signal?: AbortSignal) => {
+      if (mode === "refresh") {
+        setRefreshing(true);
+      } else {
+        setState((prev) => ({
+          ...prev,
+          status: "loading",
+          errorMessage: null,
+        }));
+      }
+
+      try {
+        const res = await exportsService.listExports(
+          {
+            projectId: filterProjectId || undefined,
+            page: 1,
+            pageSize: 50,
+          },
+          signal
+        );
+        if (signal?.aborted) return;
+
+        setState({
+          status: "ready",
+          items: res.items,
+          total: res.total,
+          errorMessage: null,
+        });
+      } catch (error) {
+        if (signal?.aborted) return;
+        const message =
+          error instanceof ApiClientError
+            ? error.message
+            : "Gagal memuat daftar export dari server.";
+        if (mode === "replace") {
+          setState((prev) => ({
+            ...prev,
+            status: "error",
+            errorMessage: message,
+          }));
+        } else {
+          setActionError(message);
+        }
+      } finally {
+        if (!signal?.aborted) {
+          setRefreshing(false);
+        }
+      }
+    },
+    [filterProjectId]
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void loadExports("replace", controller.signal);
+    }, 0);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [loadExports]);
+
+  const hasPendingExports = useMemo(
+    () =>
+      state.items.some(
+        (item) => item.status === "queued" || item.status === "processing"
+      ),
+    [state.items]
+  );
+
+  useProcessingPoll({
+    enabled: state.status === "ready" && hasPendingExports,
+    intervalMs: 5000,
+    onPoll: async () => {
+      try {
+        const res = await exportsService.listExports({
+          projectId: filterProjectId || undefined,
+          page: 1,
+          pageSize: 50,
+        });
+        setState({
+          status: "ready",
+          items: res.items,
+          total: res.total,
+          errorMessage: null,
+        });
+      } catch {
+        // Silent retry on next poll tick.
+      }
+    },
+  });
+
+  function updateProjectFilter(nextProjectId: string) {
+    if (nextProjectId) {
+      router.replace(
+        `${pathname}?projectId=${encodeURIComponent(nextProjectId)}`,
+        { scroll: false }
+      );
+    } else {
+      router.replace(pathname, { scroll: false });
+    }
+  }
+
+  async function handleDownload(job: ExportJob) {
+    setActionError(null);
+    setDownloadingIds((prev) => ({ ...prev, [job.id]: true }));
+
+    try {
+      const response = await exportsService.getExportDownloadUrl(job.id);
+      setDownloadLinks((prev) => ({ ...prev, [job.id]: response }));
+
+      const anchor = document.createElement("a");
+      anchor.href = response.download_url;
+      if (response.download_url.startsWith("data:")) {
+        anchor.download = `spca-export-${job.id}.txt`;
+      } else {
+        anchor.target = "_blank";
+        anchor.rel = "noopener noreferrer";
+      }
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+    } catch (error) {
+      setActionError(
+        error instanceof ApiClientError
+          ? error.message
+          : "Gagal mengambil tautan unduhan ZIP dari server."
+      );
+    } finally {
+      setDownloadingIds((prev) => ({ ...prev, [job.id]: false }));
+    }
+  }
+
+  async function handleRetryExport(job: ExportJob) {
+    setActionError(null);
+    setRetryingIds((prev) => ({ ...prev, [job.id]: true }));
+    try {
+      const created = await exportsService.createExport(job.project_id);
+      setState((prev) => ({
+        ...prev,
+        items: [created, ...prev.items],
+        total: prev.total + 1,
+      }));
+    } catch (error) {
+      setActionError(
+        error instanceof ApiClientError
+          ? error.message
+          : "Gagal membuat ulang job export."
+      );
+    } finally {
+      setRetryingIds((prev) => ({ ...prev, [job.id]: false }));
+    }
+  }
+
+  function handleCreated(job: ExportJob) {
+    if (filterProjectId && job.project_id !== filterProjectId) {
+      updateProjectFilter(job.project_id);
+      return;
+    }
+    setState((prev) => ({
+      ...prev,
+      status: "ready",
+      items: [job, ...prev.items],
+      total: prev.total + 1,
+    }));
+  }
+
+  return (
+    <section className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-1">
+          <h1 className="font-display text-[clamp(1.5rem,1.25rem+1vw,2rem)] font-semibold tracking-tight text-foreground">
+            Exports
+          </h1>
+          <p className="max-w-[65ch] text-sm text-muted-foreground">
+            Buat arsip ZIP berisi foto asli berstatus Keep dari setiap project
+            lalu unduh melalui tautan aman yang memiliki batas waktu berlaku.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={refreshing}
+            onClick={() => void loadExports("refresh")}
+            className="min-h-11 sm:min-h-9"
+          >
+            <ArrowClockwise
+              className={refreshing ? "animate-spin" : ""}
+              weight="bold"
+              aria-hidden="true"
+            />
+            <span>{refreshing ? "Menyegarkan..." : "Muat Ulang"}</span>
+          </Button>
+          <Button
+            type="button"
+            variant="highlight"
+            size="sm"
+            onClick={() => setDialogOpen(true)}
+            className="min-h-11 sm:min-h-9"
+          >
+            <Export weight="bold" aria-hidden="true" />
+            <span>Buat Export ZIP</span>
+          </Button>
+        </div>
+      </div>
+
+      <search
+        aria-label="Filter riwayat export"
+        className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 sm:flex-row sm:items-end sm:justify-between"
+      >
+        <div className="flex w-full flex-col gap-1.5 sm:max-w-xs">
+          <Label
+            htmlFor="exports-filter-project"
+            className="flex items-center gap-1.5 text-xs text-muted-foreground"
+          >
+            <Funnel className="size-3.5 text-accent" weight="bold" aria-hidden="true" />
+            <span>Filter Project</span>
+          </Label>
+          <select
+            id="exports-filter-project"
+            value={filterProjectId}
+            onChange={(event) => updateProjectFilter(event.target.value)}
+            className="min-h-11 w-full rounded-md border border-input bg-muted px-3 py-2 text-sm text-foreground focus-visible:border-ring sm:min-h-10"
+          >
+            <option value="">Semua Project</option>
+            {projects.map((project) => (
+              <option key={project.id} value={project.id}>
+                {project.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {filterProjectId ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => updateProjectFilter("")}
+            className="min-h-11 self-start sm:min-h-9 sm:self-end"
+          >
+            <ArrowCounterClockwise weight="bold" aria-hidden="true" />
+            <span>Reset Filter</span>
+          </Button>
+        ) : null}
+      </search>
+
+      {actionError ? (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-md border border-status-reject-border bg-status-reject-surface px-3.5 py-2.5 text-sm text-status-reject"
+        >
+          <span className="flex items-center gap-2">
+            <WarningCircle className="size-4 shrink-0" aria-hidden="true" />
+            <span>{actionError}</span>
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            aria-label="Tutup pesan error"
+            onClick={() => setActionError(null)}
+          >
+            <X weight="bold" aria-hidden="true" />
+          </Button>
+        </div>
+      ) : null}
+
+      {hasPendingExports ? (
+        <div className="flex items-center gap-2.5 rounded-md border border-status-processing-border bg-status-processing-surface px-3.5 py-2.5 text-xs text-status-processing">
+          <ArrowClockwise className="size-4 shrink-0 animate-spin" aria-hidden="true" />
+          <span>
+            Pembuatan arsip ZIP sedang berjalan di latar belakang. Status
+            riwayat diperbarui otomatis setiap 5 detik.
+          </span>
+        </div>
+      ) : null}
+
+      {state.status === "loading" ? (
+        <LoadingState label="Memuat riwayat export ZIP..." rows={4} />
+      ) : null}
+
+      {state.status === "error" ? (
+        <ErrorState
+          title="Gagal memuat riwayat export"
+          description={
+            state.errorMessage ??
+            "Periksa koneksi ke backend lalu coba muat ulang halaman ini."
+          }
+          onRetry={() => void loadExports("replace")}
+        />
+      ) : null}
+
+      {state.status === "ready" && state.items.length === 0 ? (
+        <EmptyState
+          icon={<Export className="size-5" aria-hidden="true" />}
+          title={
+            filterProjectId
+              ? "Belum ada export ZIP untuk project ini"
+              : "Belum ada riwayat export ZIP"
+          }
+          description={
+            projects.length === 0
+              ? "Buat project, unggah foto, dan tandai foto Keep di Gallery sebelum mengekspor arsip ZIP."
+              : "Pilih tombol Buat Export ZIP untuk mengemas foto asli berstatus Keep dari project pilihan Anda."
+          }
+          action={
+            projects.length === 0 ? (
+              <Button asChild variant="outline" size="sm">
+                <Link href="/projects">
+                  <FolderSimple weight="bold" aria-hidden="true" />
+                  <span>Buka Projects</span>
+                </Link>
+              </Button>
+            ) : (
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {filterProjectId ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => updateProjectFilter("")}
+                  >
+                    Tampilkan Semua Project
+                  </Button>
+                ) : null}
+                <Button
+                  type="button"
+                  variant="highlight"
+                  size="sm"
+                  onClick={() => setDialogOpen(true)}
+                >
+                  <Export weight="bold" aria-hidden="true" />
+                  <span>Buat Export ZIP</span>
+                </Button>
+              </div>
+            )
+          }
+        />
+      ) : null}
+
+      {state.status === "ready" && state.items.length > 0 ? (
+        <>
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <span className="font-mono tabular-nums">
+              Menampilkan {state.items.length} dari {state.total} export job
+            </span>
+          </div>
+
+          <div className="hidden overflow-hidden rounded-lg border border-border bg-card lg:block">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead className="border-b border-border bg-muted text-xs font-medium text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-3">Project</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">Jumlah Keep</th>
+                  <th className="px-4 py-3">Waktu Dibuat / Selesai</th>
+                  <th className="px-4 py-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {state.items.map((job) => {
+                  const projectName =
+                    job.project_name ||
+                    projectNameById.get(job.project_id) ||
+                    job.project_id;
+                  const dlInfo = downloadLinks[job.id];
+                  const isDownloading = Boolean(downloadingIds[job.id]);
+                  const isRetrying = Boolean(retryingIds[job.id]);
+
+                  return (
+                    <tr key={job.id} className="align-top">
+                      <td className="px-4 py-3.5">
+                        <div className="flex flex-col gap-0.5">
+                          <Link
+                            href={`/gallery?projectId=${encodeURIComponent(job.project_id)}`}
+                            className="font-display font-medium text-card-foreground underline-offset-4 hover:text-accent hover:underline"
+                          >
+                            {projectName}
+                          </Link>
+                          <span className="font-mono text-xs text-muted-foreground">
+                            {job.id}
+                          </span>
+                          {job.error_message ? (
+                            <span className="mt-1 text-xs text-status-reject">
+                              {job.error_message}
+                            </span>
+                          ) : null}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <ExportStatusBadge status={job.status} />
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-xs tabular-nums text-foreground">
+                        {typeof job.photo_count === "number"
+                          ? `${job.photo_count} foto`
+                          : "-"}
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-xs tabular-nums text-muted-foreground">
+                        <div>Dibuat: {formatDateTime(job.created_at)}</div>
+                        <div>Selesai: {formatDateTime(job.completed_at)}</div>
+                      </td>
+                      <td className="px-4 py-3.5 text-right">
+                        <div className="flex flex-col items-end gap-1.5">
+                          {job.status === "completed" ? (
+                            <Button
+                              type="button"
+                              variant="default"
+                              size="sm"
+                              disabled={isDownloading}
+                              onClick={() => void handleDownload(job)}
+                            >
+                              <DownloadSimple weight="bold" aria-hidden="true" />
+                              <span>
+                                {isDownloading
+                                  ? "Mengambil Link..."
+                                  : "Unduh ZIP"}
+                              </span>
+                            </Button>
+                          ) : job.status === "failed" ? (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={isRetrying}
+                              onClick={() => void handleRetryExport(job)}
+                            >
+                              <ArrowClockwise weight="bold" aria-hidden="true" />
+                              <span>
+                                {isRetrying ? "Memproses..." : "Buat Ulang"}
+                              </span>
+                            </Button>
+                          ) : (
+                            <span className="font-mono text-xs text-muted-foreground">
+                              Menyiapkan ZIP...
+                            </span>
+                          )}
+
+                          {dlInfo ? (
+                            <a
+                              href={dlInfo.download_url}
+                              target={
+                                dlInfo.download_url.startsWith("data:")
+                                  ? undefined
+                                  : "_blank"
+                              }
+                              rel="noopener noreferrer"
+                              download={
+                                dlInfo.download_url.startsWith("data:")
+                                  ? `spca-export-${job.id}.txt`
+                                  : undefined
+                              }
+                              className="font-mono text-xs text-accent underline underline-offset-4 hover:text-foreground"
+                            >
+                              Simpan lagi (berlaku s.d.{" "}
+                              {formatDateTime(dlInfo.expires_at)})
+                            </a>
+                          ) : null}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 lg:hidden">
+            {state.items.map((job) => {
+              const projectName =
+                job.project_name ||
+                projectNameById.get(job.project_id) ||
+                job.project_id;
+              const dlInfo = downloadLinks[job.id];
+              const isDownloading = Boolean(downloadingIds[job.id]);
+              const isRetrying = Boolean(retryingIds[job.id]);
+
+              return (
+                <article
+                  key={job.id}
+                  className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <Link
+                        href={`/gallery?projectId=${encodeURIComponent(job.project_id)}`}
+                        className="font-display text-sm font-semibold text-card-foreground underline-offset-4 hover:text-accent hover:underline"
+                      >
+                        {projectName}
+                      </Link>
+                      <p className="truncate font-mono text-xs text-muted-foreground">
+                        {job.id}
+                      </p>
+                    </div>
+                    <ExportStatusBadge status={job.status} />
+                  </div>
+
+                  <dl className="grid grid-cols-2 gap-2 rounded-md border border-border bg-muted p-3 font-mono text-xs tabular-nums">
+                    <div>
+                      <dt className="text-muted-foreground">Foto Keep</dt>
+                      <dd className="font-semibold text-foreground">
+                        {typeof job.photo_count === "number"
+                          ? `${job.photo_count} foto`
+                          : "-"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted-foreground">Dibuat</dt>
+                      <dd className="text-foreground">
+                        {formatDateTime(job.created_at)}
+                      </dd>
+                    </div>
+                    <div className="col-span-2">
+                      <dt className="text-muted-foreground">Selesai</dt>
+                      <dd className="text-foreground">
+                        {formatDateTime(job.completed_at)}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  {job.error_message ? (
+                    <p className="text-xs text-status-reject">
+                      {job.error_message}
+                    </p>
+                  ) : null}
+
+                  {job.status === "completed" ? (
+                    <Button
+                      type="button"
+                      variant="default"
+                      disabled={isDownloading}
+                      onClick={() => void handleDownload(job)}
+                      className="min-h-11 w-full"
+                    >
+                      <DownloadSimple weight="bold" aria-hidden="true" />
+                      <span>
+                        {isDownloading ? "Mengambil Link..." : "Unduh ZIP"}
+                      </span>
+                    </Button>
+                  ) : job.status === "failed" ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={isRetrying}
+                      onClick={() => void handleRetryExport(job)}
+                      className="min-h-11 w-full"
+                    >
+                      <ArrowClockwise weight="bold" aria-hidden="true" />
+                      <span>{isRetrying ? "Memproses..." : "Buat Ulang"}</span>
+                    </Button>
+                  ) : (
+                    <span className="font-mono text-xs text-muted-foreground">
+                      Menyiapkan ZIP...
+                    </span>
+                  )}
+
+                  {dlInfo ? (
+                    <a
+                      href={dlInfo.download_url}
+                      target={
+                        dlInfo.download_url.startsWith("data:")
+                          ? undefined
+                          : "_blank"
+                      }
+                      rel="noopener noreferrer"
+                      download={
+                        dlInfo.download_url.startsWith("data:")
+                          ? `spca-export-${job.id}.txt`
+                          : undefined
+                      }
+                      className="font-mono text-xs text-accent underline underline-offset-4 hover:text-foreground"
+                    >
+                      Tautan siap (berlaku s.d.{" "}
+                      {formatDateTime(dlInfo.expires_at)})
+                    </a>
+                  ) : null}
+                </article>
+              );
+            })}
+          </div>
+        </>
+      ) : null}
+
+      <CreateExportDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        projects={projects}
+        defaultProjectId={filterProjectId || undefined}
+        onCreated={handleCreated}
+      />
+    </section>
+  );
+}

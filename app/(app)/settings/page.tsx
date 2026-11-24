@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { SettingsQuickView } from "@/features/auth/settings-quick-view";
+import { AccountSettingsView } from "@/features/settings/account-settings-view";
 
 export const metadata: Metadata = {
   title: "Settings",
+  description: "Pengaturan akun aktif, tema tampilan, dan sesi SPCA.",
 };
 
 export default function SettingsPage() {
-  return <SettingsQuickView />;
+  return <AccountSettingsView />;
 }

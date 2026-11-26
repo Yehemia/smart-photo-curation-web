@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import {
-  Aperture,
   ArrowRight,
   BoundingBox,
   Export,
@@ -67,11 +66,6 @@ export function LandingPageView() {
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               className="flex flex-col items-start gap-5 lg:col-span-5"
             >
-              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 font-mono text-xs text-accent">
-                <Aperture className="size-3.5" weight="bold" aria-hidden="true" />
-                <span>7 Kelas Ekspresi Wajah · Foto Asli ZIP</span>
-              </span>
-
               <h1
                 id="hero-heading"
                 className="font-display text-[clamp(2rem,1.45rem+2vw,3rem)] font-semibold leading-[1.12] tracking-tight text-foreground"

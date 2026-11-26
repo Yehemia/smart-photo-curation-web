@@ -1,8 +1,14 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useSyncExternalStore,
+} from "react";
 import { Moon, Sun } from "@phosphor-icons/react";
 import { cn } from "cn";
+import { motion } from "motion/react";
 import {
   applyThemeToDocument,
   DEFAULT_THEME,
@@ -46,6 +52,7 @@ function getThemeServerSnapshot(): ThemePreference {
 }
 
 export function ThemeToggle({ className }: { className?: string }) {
+  const thumbId = useId();
   const theme = useSyncExternalStore(
     subscribeTheme,
     getThemeSnapshot,
@@ -68,7 +75,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       role="group"
       aria-label="Pilihan tema tampilan"
       className={cn(
-        "inline-flex flex-wrap items-center gap-1 rounded-md border border-input bg-muted p-1",
+        "relative inline-grid grid-cols-2 items-center rounded-full border border-border bg-muted/90 p-1 shadow-xs",
         className
       )}
     >
@@ -83,15 +90,39 @@ export function ThemeToggle({ className }: { className?: string }) {
             aria-pressed={active}
             aria-label={`Tema ${label}`}
             className={cn(
-              "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-sm px-3 py-1.5 text-sm font-medium transition-colors sm:min-h-9",
+              "relative z-10 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8 sm:text-[13px]",
               active
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                ? "text-foreground"
+                : "text-muted-foreground hover:text-foreground"
             )}
           >
+            {active ? (
+              <motion.span
+                layoutId={`spca-theme-thumb-${thumbId}`}
+                transition={{
+                  type: "spring",
+                  stiffness: 460,
+                  damping: 34,
+                  mass: 0.8,
+                }}
+                aria-hidden="true"
+                className={cn(
+                  "absolute inset-0 -z-10 rounded-full ring-1 ring-border",
+                  value === "dark"
+                    ? "bg-secondary shadow-[0_1px_2px_rgba(0,0,0,0.28)]"
+                    : "bg-card shadow-xs"
+                )}
+              />
+            ) : null}
+
             <Icon
-              className="size-4 shrink-0"
-              weight={active ? "bold" : "regular"}
+              className={cn(
+                "size-3.5 shrink-0 transition-transform duration-200",
+                active && value === "dark" && "text-accent",
+                active && value === "light" && "text-highlight",
+                !active && "opacity-80"
+              )}
+              weight={active ? "fill" : "regular"}
               aria-hidden="true"
             />
             <span>{label}</span>

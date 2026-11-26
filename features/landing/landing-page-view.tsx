@@ -51,16 +51,16 @@ export function LandingPageView() {
   const ctaLabel = isAuthenticated ? "Buka Workspace" : "Get Started";
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <LandingNavbar />
 
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <section
           id="showcase"
           aria-labelledby="hero-heading"
-          className="relative overflow-x-clip py-12 sm:py-16 lg:py-20"
+          className="relative overflow-x-clip py-8 sm:py-14 lg:py-20"
         >
-          <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+          <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-7 px-4 sm:gap-10 sm:px-6 lg:grid-cols-12 lg:px-8">
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
@@ -124,9 +124,9 @@ export function LandingPageView() {
         <section
           id="capabilities"
           aria-labelledby="capabilities-heading"
-          className="border-t border-border py-16 sm:py-24"
+          className="border-t border-border py-12 sm:py-16 lg:py-24"
         >
-          <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-7 px-4 sm:gap-10 sm:px-6 lg:px-8">
             <div className="spca-scroll-reveal flex max-w-2xl flex-col gap-2">
               <span className="font-mono text-xs font-medium tracking-wider text-accent uppercase">
                 Kapabilitas Inti
@@ -183,7 +183,7 @@ export function LandingPageView() {
 
         <section
           aria-labelledby="closing-cta-heading"
-          className="border-t border-border bg-card py-14 sm:py-20"
+          className="border-t border-border bg-card py-12 sm:py-16 lg:py-20"
         >
           <div className="spca-scroll-reveal mx-auto flex w-full max-w-4xl flex-col items-center gap-5 px-4 text-center sm:px-6">
             <h2

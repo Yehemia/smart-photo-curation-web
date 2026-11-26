@@ -266,7 +266,7 @@ export function ExportsView() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
           <Button
             type="button"
             variant="outline"
@@ -311,7 +311,7 @@ export function ExportsView() {
             id="exports-filter-project"
             value={filterProjectId}
             onChange={(event) => updateProjectFilter(event.target.value)}
-            className="min-h-11 w-full rounded-md border border-input bg-muted px-3 py-2 text-sm text-foreground focus-visible:border-ring sm:min-h-10"
+            className="min-h-11 w-full rounded-lg border border-input/85 bg-muted/85 px-3.5 py-2 text-sm text-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] transition-all duration-200 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 sm:min-h-10"
           >
             <option value="">Semua Project</option>
             {projects.map((project) => (
@@ -556,7 +556,7 @@ export function ExportsView() {
             </table>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 lg:hidden">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:hidden">
             {state.items.map((job) => {
               const projectName =
                 job.project_name ||

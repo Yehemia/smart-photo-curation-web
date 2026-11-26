@@ -204,28 +204,30 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
 
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button asChild variant="outline" size="sm">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <Button asChild variant="outline" size="sm" className="min-h-11 self-start sm:min-h-9">
           <Link href="/projects">
             <ArrowLeft weight="bold" aria-hidden="true" />
             <span>Semua Projects</span>
           </Link>
         </Button>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
           <Button
             variant="outline"
             size="sm"
             onClick={() => void loadDetail(undefined, true)}
             disabled={refreshing}
+            className="min-h-11 sm:min-h-9"
           >
             <ArrowClockwise weight="bold" aria-hidden="true" />
-            <span>{refreshing ? "Memuat ulang..." : "Muat Ulang"}</span>
+            <span>{refreshing ? "Memuat..." : "Muat Ulang"}</span>
           </Button>
           <Button
             variant="outline"
             size="sm"
             onClick={() => setEditOpen(true)}
+            className="min-h-11 sm:min-h-9"
           >
             <PencilSimple weight="bold" aria-hidden="true" />
             <span>Ubah</span>
@@ -234,6 +236,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
             variant="destructive"
             size="sm"
             onClick={() => setDeleteOpen(true)}
+            className="min-h-11 sm:min-h-9"
           >
             <Trash weight="bold" aria-hidden="true" />
             <span>Hapus</span>
@@ -257,7 +260,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
+        <div className="grid grid-cols-1 gap-2.5 border-t border-border pt-4 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
           <Button asChild variant="highlight">
             <Link href={`/projects/${encodedId}/upload`}>
               <UploadSimple weight="bold" aria-hidden="true" />
@@ -279,7 +282,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
         <Card>
           <CardHeader>
             <CardTitle>

@@ -44,8 +44,8 @@ export function AccountSettingsView() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        <Card className="min-w-0 lg:col-span-7">
+      <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-12 lg:gap-6">
+        <Card className="min-w-0 md:col-span-7">
           <CardHeader>
             <div className="flex items-center gap-2 text-accent">
               <UserCircle className="size-5" weight="bold" aria-hidden="true" />
@@ -99,7 +99,11 @@ export function AccountSettingsView() {
                 Keluar akan menghapus token JWT dari browser ini dan mengarahkan
                 kembali ke halaman login.
               </p>
-              <Button variant="destructive" onClick={handleLogout}>
+              <Button
+                variant="destructive"
+                onClick={handleLogout}
+                className="w-full sm:w-auto"
+              >
                 <SignOut weight="bold" aria-hidden="true" />
                 <span>Logout dari Workspace</span>
               </Button>
@@ -107,7 +111,7 @@ export function AccountSettingsView() {
           </CardContent>
         </Card>
 
-        <Card className="min-w-0 lg:col-span-5">
+        <Card className="min-w-0 md:col-span-5">
           <CardHeader>
             <div className="flex items-center gap-2 text-accent">
               <Palette className="size-5" weight="bold" aria-hidden="true" />

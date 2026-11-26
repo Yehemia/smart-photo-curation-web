@@ -492,7 +492,7 @@ export function PhotoDetailView({ photoId }: { photoId: string }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
           <Button
             type="button"
             variant="outline"
@@ -541,16 +541,16 @@ export function PhotoDetailView({ photoId }: { photoId: string }) {
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2.1fr)_minmax(300px,1fr)]">
-        <div className="flex flex-col gap-4">
-          <div className="flex min-h-[280px] items-center justify-center overflow-hidden rounded-lg border border-border bg-muted p-3 sm:p-5">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,2.1fr)_minmax(310px,1fr)] xl:gap-6">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex min-h-[240px] items-center justify-center overflow-hidden rounded-lg border border-border bg-muted p-2.5 sm:min-h-[300px] sm:p-5">
             {imageSrc ? (
               <div
                 data-testid="photo-stage"
                 className="relative mx-auto max-w-full"
                 style={{
                   aspectRatio: `${aspectWidth} / ${aspectHeight}`,
-                  width: `min(100%, calc(66vh * ${aspectWidth} / ${aspectHeight}))`,
+                  width: `min(100%, calc(62dvh * ${aspectWidth} / ${aspectHeight}))`,
                 }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -630,7 +630,7 @@ export function PhotoDetailView({ photoId }: { photoId: string }) {
           </div>
         </div>
 
-        <aside className="flex flex-col gap-4">
+        <aside className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-1">
           <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="font-display text-sm font-semibold text-card-foreground">

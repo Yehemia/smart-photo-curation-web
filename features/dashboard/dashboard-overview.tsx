@@ -175,7 +175,7 @@ export function DashboardOverview() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
           <Button
             variant="outline"
             onClick={() => void loadData(undefined, true)}
@@ -257,20 +257,20 @@ export function DashboardOverview() {
             </Card>
           ) : null}
 
-          <dl className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-card p-4 lg:grid-cols-4">
-            <div className="flex flex-col gap-1 border-border lg:border-r lg:pr-4">
+          <dl className="grid grid-cols-2 gap-3.5 rounded-lg border border-border bg-card p-4 md:grid-cols-4 md:gap-4">
+            <div className="flex flex-col gap-1 border-b border-border pb-3 md:border-r md:border-b-0 md:pr-4 md:pb-0">
               <dt className="text-xs text-muted-foreground">Total Project</dt>
               <dd className="font-mono text-2xl font-semibold tabular-nums text-foreground">
                 {counts.totalProjects}
               </dd>
             </div>
-            <div className="flex flex-col gap-1 border-border lg:border-r lg:pr-4">
+            <div className="flex flex-col gap-1 border-b border-border pb-3 md:border-r md:border-b-0 md:pr-4 md:pb-0">
               <dt className="text-xs text-muted-foreground">Total Foto</dt>
               <dd className="font-mono text-2xl font-semibold tabular-nums text-foreground">
                 {counts.totalPhotos}
               </dd>
             </div>
-            <div className="flex flex-col gap-1 border-border lg:border-r lg:pr-4">
+            <div className="flex flex-col gap-1 border-border md:border-r md:pr-4">
               <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Clock
                   className="size-3.5 text-status-pending"
@@ -362,8 +362,8 @@ export function DashboardOverview() {
                           </Badge>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Button asChild variant="default" size="sm">
+                        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+                          <Button asChild variant="default" size="sm" className="min-h-11 sm:min-h-9">
                             <Link
                               href={`/gallery?projectId=${encodeURIComponent(project.id)}`}
                             >
@@ -371,7 +371,7 @@ export function DashboardOverview() {
                               <span>Buka Gallery</span>
                             </Link>
                           </Button>
-                          <Button asChild variant="outline" size="sm">
+                          <Button asChild variant="outline" size="sm" className="min-h-11 sm:min-h-9">
                             <Link
                               href={`/exports?projectId=${encodeURIComponent(project.id)}`}
                             >
@@ -421,7 +421,7 @@ export function DashboardOverview() {
                   </CardContent>
                 </Card>
               ) : (
-                <ul className="flex flex-col gap-3">
+                <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
                   {recentExports.map((job) => (
                     <li
                       key={job.id}

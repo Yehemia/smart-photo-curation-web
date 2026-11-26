@@ -57,9 +57,9 @@ export function ScrollWorkflowSection() {
     <section
       id="workflow"
       aria-labelledby="workflow-heading"
-      className="border-t border-border bg-muted/25 py-16 sm:py-24"
+      className="border-t border-border bg-muted/25 py-12 sm:py-16 lg:py-24"
     >
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-7 px-4 sm:gap-10 sm:px-6 lg:px-8">
         <div className="spca-scroll-reveal flex max-w-2xl flex-col gap-2">
           <span className="font-mono text-xs font-medium tracking-wider text-accent uppercase">
             Alur Kerja Terstruktur
@@ -76,8 +76,8 @@ export function ScrollWorkflowSection() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-          <div className="flex flex-col gap-4 lg:col-span-6">
+        <div className="grid grid-cols-1 items-start gap-6 sm:gap-8 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:col-span-6 lg:grid-cols-1 lg:gap-4">
             {WORKFLOW_CHAPTERS.map((chapter, index) => {
               const Icon = STEP_ICONS[index] ?? UploadSimple;
               const isActive = index === activeIndex;

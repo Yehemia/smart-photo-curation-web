@@ -177,7 +177,7 @@ export function ProjectsListView() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
           <Button
             variant="outline"
             onClick={() => void loadProjects(undefined, true)}
@@ -291,7 +291,7 @@ export function ProjectsListView() {
       ) : null}
 
       {state.status === "ready" && filteredProjects.length > 0 ? (
-        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {filteredProjects.map((project) => {
             const keep = project.curation_counts?.keep ?? 0;
             const pending = project.curation_counts?.pending ?? 0;
@@ -388,7 +388,7 @@ export function ProjectsListView() {
                     {formatDateTime(project.created_at)}
                   </span>
 
-                  <Button asChild variant="default" size="sm">
+                  <Button asChild variant="default" size="sm" className="min-h-11 w-full sm:min-h-9 sm:w-auto">
                     <Link href={`/projects/${encodeURIComponent(project.id)}`}>
                       <span>Buka Project</span>
                     </Link>

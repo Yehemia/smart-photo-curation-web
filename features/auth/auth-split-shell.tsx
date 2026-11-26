@@ -59,7 +59,7 @@ export function AuthSplitShell({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-      className="w-full max-w-5xl"
+      className="mx-auto w-full max-w-md sm:max-w-lg lg:max-w-5xl"
     >
       <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-border bg-card shadow-sm lg:grid-cols-12">
         <aside

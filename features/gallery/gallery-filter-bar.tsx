@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { ArrowCounterClockwise, CaretDown, Funnel } from "@phosphor-icons/react";
+import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -22,7 +24,7 @@ interface GalleryFilterBarProps {
 }
 
 const selectClassName =
-  "min-h-11 w-full appearance-none rounded-md border border-input bg-muted py-2 pr-9 pl-3 text-sm text-foreground transition-colors focus-visible:border-ring sm:min-h-10";
+  "min-h-11 w-full appearance-none rounded-lg border border-input/85 bg-muted/85 py-2 pr-9 pl-3.5 text-sm text-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] transition-all duration-200 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 sm:min-h-10";
 
 function SelectField({
   id,
@@ -68,10 +70,12 @@ export function GalleryFilterBar({
   onUpdateFilters,
   onResetFilters,
 }: GalleryFilterBarProps) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   return (
     <search
       aria-label="Filter galeri foto"
-      className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4"
+      className="flex flex-col gap-3.5 rounded-lg border border-border bg-card p-3.5 sm:gap-4 sm:p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -86,20 +90,49 @@ export function GalleryFilterBar({
           ) : null}
         </div>
 
-        {activeFilterCount > 0 ? (
+        <div className="flex items-center gap-2">
+          {activeFilterCount > 0 ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={onResetFilters}
+              className="min-h-11 sm:min-h-9"
+            >
+              <ArrowCounterClockwise weight="bold" aria-hidden="true" />
+              <span>Reset</span>
+            </Button>
+          ) : null}
+
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             size="sm"
-            onClick={onResetFilters}
+            aria-expanded={mobileOpen}
+            aria-controls="gallery-filter-grid"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="min-h-11 sm:hidden"
           >
-            <ArrowCounterClockwise weight="bold" aria-hidden="true" />
-            <span>Reset Filter</span>
+            <span>{mobileOpen ? "Tutup" : "Atur Filter"}</span>
+            <CaretDown
+              className={cn(
+                "size-3.5 transition-transform duration-200",
+                mobileOpen && "rotate-180"
+              )}
+              weight="bold"
+              aria-hidden="true"
+            />
           </Button>
-        ) : null}
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div
+        id="gallery-filter-grid"
+        className={cn(
+          mobileOpen ? "grid" : "hidden sm:grid",
+          "grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5"
+        )}
+      >
         <SelectField
           id="gallery-filter-project"
           label="Project"

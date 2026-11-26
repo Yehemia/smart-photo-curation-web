@@ -305,7 +305,7 @@ export function GalleryView() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
           <Button
             type="button"
             variant="outline"
@@ -325,7 +325,7 @@ export function GalleryView() {
                   <span>Upload Foto</span>
                 </Link>
               </Button>
-              <Button asChild variant="outline">
+              <Button asChild variant="outline" className="col-span-2 sm:col-span-1">
                 <Link
                   href={`/exports?projectId=${encodeURIComponent(filters.projectId)}`}
                 >
@@ -451,7 +451,7 @@ export function GalleryView() {
             <span>Klik thumbnail untuk inspeksi resolusi asli dan bounding box</span>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
             {state.photos.map((photo) => (
               <PhotoCard
                 key={photo.id}

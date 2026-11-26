@@ -22,7 +22,7 @@ export function Sidebar() {
   return (
     <aside
       aria-label="Sidebar workspace"
-      className="hidden w-60 shrink-0 flex-col justify-between border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:flex lg:h-dvh lg:overflow-y-auto"
+      className="hidden w-60 shrink-0 flex-col justify-between border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:flex lg:h-dvh lg:overflow-y-auto lg:overscroll-contain"
     >
       <div className="flex flex-col gap-6 p-4">
         <Link

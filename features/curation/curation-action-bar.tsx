@@ -60,7 +60,9 @@ export function CurationActionBar({
       role="group"
       aria-label="Status kurasi foto"
       className={cn(
-        isCompact ? "flex flex-wrap items-center gap-1.5" : "flex flex-wrap items-center gap-2",
+        isCompact
+          ? "flex flex-wrap items-center gap-1.5"
+          : "grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center",
         className
       )}
     >
@@ -78,7 +80,7 @@ export function CurationActionBar({
             className={cn(
               isCompact
                 ? "min-h-11 flex-1 gap-1 px-2 text-xs sm:min-h-9"
-                : "min-h-11 sm:min-h-10",
+                : "min-h-11 px-2.5 text-xs sm:min-h-10 sm:px-4 sm:text-sm",
               isActive && activeClass
             )}
           >
@@ -87,7 +89,12 @@ export function CurationActionBar({
               className="size-3.5 shrink-0 sm:size-4"
               aria-hidden="true"
             />
-            <span>{isCompact ? label : `${label} (${shortcut})`}</span>
+            <span>
+              {label}
+              {!isCompact ? (
+                <span className="hidden sm:inline">{` (${shortcut})`}</span>
+              ) : null}
+            </span>
           </Button>
         );
       })}

@@ -81,7 +81,7 @@ export function LandingNavbar() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 sm:gap-2.5">
           <div className="hidden sm:block">
             <ThemeToggle />
           </div>
@@ -91,7 +91,7 @@ export function LandingNavbar() {
             variant={navAuthVariant}
             shape="pill"
             size="sm"
-            className="min-h-11 px-4.5 sm:min-h-10"
+            className="min-h-11 px-3.5 sm:min-h-10 sm:px-4.5"
           >
             <Link href={navAuthHref}>
               {!isAuthenticated ? (
@@ -118,14 +118,15 @@ export function LandingNavbar() {
                 type="button"
                 variant="outline"
                 shape="pill"
-                size="icon-sm"
+                size="sm"
                 aria-label="Buka menu navigasi"
-                className="min-h-11 min-w-11 md:hidden"
+                className="min-h-11 gap-1.5 px-3 md:hidden"
               >
-                <List className="size-5" weight="bold" aria-hidden="true" />
+                <List className="size-4" weight="bold" aria-hidden="true" />
+                <span>Menu</span>
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-xs">
+            <DialogContent className="max-h-[90dvh] overflow-y-auto overscroll-contain sm:max-w-xs">
               <DialogHeader>
                 <DialogTitle className="font-display text-base font-semibold">
                   Navigasi SPCA
@@ -149,7 +150,7 @@ export function LandingNavbar() {
               </nav>
 
               <div className="flex flex-col gap-3 border-t border-border pt-3">
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center justify-between gap-3 sm:hidden">
                   <span className="text-xs font-medium text-muted-foreground">
                     Tema Tampilan
                   </span>

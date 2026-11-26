@@ -7,6 +7,8 @@ import { List, SignOut } from "@phosphor-icons/react";
 import { cn } from "cn";
 import { APP_NAV_ITEMS, isNavItemActive } from "@/components/layout/nav-items";
 import { BrandWordmark } from "@/components/shared/brand-wordmark";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,6 +19,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useAuth } from "@/features/auth/auth-provider";
+import { env } from "@/lib/env";
 
 export function MobileNav() {
   const [open, setOpen] = useState(false);
@@ -43,7 +46,7 @@ export function MobileNav() {
           <span>Menu</span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="top-0 left-0 flex h-dvh max-w-xs translate-x-0 translate-y-0 flex-col justify-between rounded-none rounded-r-xl border-y-0 border-l-0 border-sidebar-border bg-sidebar p-4 text-sidebar-foreground sm:max-w-xs">
+      <DialogContent className="top-0 left-0 flex h-dvh max-w-xs translate-x-0 translate-y-0 flex-col justify-between overflow-y-auto overscroll-contain rounded-none rounded-r-xl border-y-0 border-l-0 border-sidebar-border bg-sidebar p-4 text-sidebar-foreground sm:max-w-xs">
         <div className="flex flex-col gap-5">
           <DialogHeader className="border-b border-sidebar-border pb-4 text-left">
             <DialogTitle className="sr-only">Menu Workspace SPCA</DialogTitle>
@@ -85,6 +88,17 @@ export function MobileNav() {
         </div>
 
         <div className="flex flex-col gap-3 border-t border-sidebar-border pt-4">
+          <div className="flex items-center justify-between gap-2 px-1 sm:hidden">
+            <span className="text-xs opacity-80">Tema Tampilan</span>
+            <ThemeToggle />
+          </div>
+          {env.isDemoMode ? (
+            <div className="px-1 md:hidden">
+              <Badge variant="pending" className="font-mono text-[11px]">
+                Mode Simulasi Lokal
+              </Badge>
+            </div>
+          ) : null}
           {user ? (
             <div className="min-w-0 px-1">
               <p className="text-xs opacity-75">Masuk sebagai</p>

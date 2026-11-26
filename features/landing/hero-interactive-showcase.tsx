@@ -52,11 +52,11 @@ export function HeroInteractiveShowcase() {
 
   return (
     <div className="relative rounded-xl border border-border bg-card shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted px-4 py-3">
+      <div className="flex flex-col gap-3 border-b border-border bg-muted px-3.5 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-4">
         <div
           role="tablist"
           aria-label="Pilih foto contoh kurasi"
-          className="inline-flex flex-wrap gap-1 rounded-md border border-border bg-background/70 p-1"
+          className="grid w-full grid-cols-2 gap-1 rounded-md border border-border bg-background/70 p-1 sm:inline-flex sm:w-auto sm:flex-wrap"
         >
           {SHOWCASE_SAMPLES.map((sample, index) => {
             const isSelected = index === sampleIndex;
@@ -68,7 +68,7 @@ export function HeroInteractiveShowcase() {
                 aria-selected={isSelected}
                 onClick={() => setSampleIndex(index)}
                 className={cn(
-                  "min-h-9 rounded-sm px-2.5 py-1 font-mono text-xs font-medium transition-colors",
+                  "min-h-10 truncate rounded-sm px-2.5 py-1 text-center font-mono text-xs font-medium transition-colors sm:min-h-9",
                   isSelected
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground"

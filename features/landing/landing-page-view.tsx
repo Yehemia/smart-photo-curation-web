@@ -218,14 +218,8 @@ export function LandingPageView() {
       </main>
 
       <footer className="border-t border-border bg-muted/40">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-muted-foreground sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-center px-4 py-6 text-center text-xs text-muted-foreground sm:px-6 lg:px-8">
           <span>Smart Photo Curation Assistant (SPCA)</span>
-          <Link
-            href="/design-system"
-            className="underline-offset-4 hover:text-foreground hover:underline"
-          >
-            Referensi Design System
-          </Link>
         </div>
       </footer>
     </div>

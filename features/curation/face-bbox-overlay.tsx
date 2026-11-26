@@ -9,6 +9,7 @@ interface FaceBboxOverlayProps {
   selectedFaceId: string | null;
   onSelectFace: (faceId: string) => void;
   visible?: boolean;
+  compactLabels?: boolean;
 }
 
 export function FaceBboxOverlay({
@@ -16,6 +17,7 @@ export function FaceBboxOverlay({
   selectedFaceId,
   onSelectFace,
   visible = true,
+  compactLabels = false,
 }: FaceBboxOverlayProps) {
   if (!visible || faces.length === 0) {
     return null;
@@ -34,6 +36,7 @@ export function FaceBboxOverlay({
           ? formatConfidence(face.prediction.confidence)
           : formatConfidence(face.detection_confidence);
         const placeLabelInside = box.bbox_y <= 0.08;
+        const alignLabelRight = box.bbox_x + box.bbox_width * 0.5 > 0.62;
 
         return (
           <button
@@ -58,12 +61,15 @@ export function FaceBboxOverlay({
           >
             <span
               className={cn(
-                "pointer-events-none absolute left-0 rounded-xs bg-scrim px-1 py-0.5 font-mono text-[10px] leading-tight whitespace-nowrap tabular-nums text-scrim-foreground capitalize sm:px-1.5 sm:text-xs",
-                placeLabelInside ? "top-1 left-1" : "bottom-full mb-1",
+                "pointer-events-none absolute rounded-xs bg-scrim px-1 py-0.5 font-mono text-[10px] leading-tight whitespace-nowrap tabular-nums text-scrim-foreground capitalize sm:px-1.5 sm:text-xs",
+                alignLabelRight ? "right-0" : "left-0",
+                placeLabelInside ? "top-1" : "bottom-full mb-1",
                 isSelected && "ring-1 ring-[var(--spca-orange-600)]"
               )}
             >
-              #{index + 1} · {label} · {confidenceText}
+              {compactLabels
+                ? `#${index + 1} · ${label}`
+                : `#${index + 1} · ${label} · ${confidenceText}`}
             </span>
           </button>
         );

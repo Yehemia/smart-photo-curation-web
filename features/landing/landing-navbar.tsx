@@ -1,0 +1,176 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowRight, List } from "@phosphor-icons/react";
+import { BrandWordmark } from "@/components/shared/brand-wordmark";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { useAuth } from "@/features/auth/auth-provider";
+
+const NAV_LINKS = [
+  { href: "#showcase", label: "Preview" },
+  { href: "#workflow", label: "Alur Kerja" },
+  { href: "#capabilities", label: "Kapabilitas" },
+] as const;
+
+export function LandingNavbar() {
+  const { status } = useAuth();
+  const isAuthenticated = status === "authenticated";
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const bar = progressBarRef.current;
+    if (!bar) return;
+
+    const prefersMotion = window.matchMedia(
+      "(prefers-reduced-motion: no-preference)"
+    ).matches;
+    if (!prefersMotion || CSS.supports("animation-timeline", "scroll()")) {
+      return;
+    }
+
+    const updateProgress = () => {
+      const scrollable =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const ratio =
+        scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      bar.style.transform = `scaleX(${ratio})`;
+    };
+
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
+    };
+  }, []);
+
+  const primaryHref = isAuthenticated ? "/dashboard" : "/login";
+  const primaryLabel = isAuthenticated ? "Buka Workspace" : "Get Started";
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-xs">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-6">
+          <Link href="/" className="rounded-md p-0.5">
+            <BrandWordmark subtitle="Curation Workspace" />
+          </Link>
+
+          <nav aria-label="Navigasi landing page" className="hidden items-center gap-1 md:flex">
+            {NAV_LINKS.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <div className="hidden sm:block">
+            <ThemeToggle />
+          </div>
+
+          {!isAuthenticated ? (
+            <Button
+              asChild
+              variant="ghost"
+              size="sm"
+              className="hidden min-h-10 sm:inline-flex"
+            >
+              <Link href="/login">Masuk</Link>
+            </Button>
+          ) : null}
+
+          <Button
+            asChild
+            variant="highlight"
+            size="sm"
+            className="min-h-11 px-4 sm:min-h-10"
+          >
+            <Link href={primaryHref}>
+              <span>{primaryLabel}</span>
+              <ArrowRight weight="bold" aria-hidden="true" />
+            </Link>
+          </Button>
+
+          <Dialog open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <DialogTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-sm"
+                aria-label="Buka menu navigasi"
+                className="min-h-11 min-w-11 md:hidden"
+              >
+                <List className="size-5" weight="bold" aria-hidden="true" />
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-xs">
+              <DialogHeader>
+                <DialogTitle className="font-display text-base font-semibold">
+                  Navigasi SPCA
+                </DialogTitle>
+                <DialogDescription className="text-xs text-muted-foreground">
+                  Jelajahi fitur kurasi foto atau masuk ke workspace.
+                </DialogDescription>
+              </DialogHeader>
+
+              <nav aria-label="Menu mobile" className="flex flex-col gap-1.5">
+                {NAV_LINKS.map((item) => (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-foreground hover:bg-secondary"
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </nav>
+
+              <div className="flex flex-col gap-3 border-t border-border pt-3">
+                <ThemeToggle className="w-full justify-center" />
+                <Button
+                  asChild
+                  variant="highlight"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="min-h-11 w-full"
+                >
+                  <Link href={primaryHref}>
+                    <span>{primaryLabel}</span>
+                    <ArrowRight weight="bold" aria-hidden="true" />
+                  </Link>
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="h-0.5 w-full overflow-hidden bg-border/40"
+      >
+        <div
+          ref={progressBarRef}
+          className="spca-scroll-progress h-full w-full origin-left bg-highlight"
+        />
+      </div>
+    </header>
+  );
+}

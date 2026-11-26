@@ -34,7 +34,7 @@ export function BrandWordmark({
   }
 
   const isAuth = variant === "auth";
-  const imgSizeClass = isAuth ? "h-8 w-auto sm:h-10" : "h-8 w-auto sm:h-9";
+  const imgSizeClass = isAuth ? "h-7 w-auto sm:h-9" : "h-7 w-auto sm:h-9";
   const imgWidth = isAuth ? 150 : 142;
   const imgHeight = isAuth ? 40 : 38;
 

@@ -144,7 +144,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       role="group"
       aria-label="Pilihan tema tampilan"
       className={cn(
-        "relative inline-grid grid-cols-2 items-center rounded-full border border-border bg-muted/90 p-1 shadow-xs",
+        "relative inline-grid grid-cols-2 items-center rounded-full border border-border bg-muted/90 p-0.5 shadow-xs sm:p-1",
         className
       )}
     >
@@ -161,7 +161,7 @@ export function ThemeToggle({ className }: { className?: string }) {
                 aria-pressed={active}
                 aria-label={`Tema ${label}`}
                 className={cn(
-                  "group relative z-10 inline-flex size-11 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:size-8",
+                  "group relative z-10 inline-flex size-8 items-center justify-center rounded-full transition-colors after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   active
                     ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground"

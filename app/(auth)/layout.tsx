@@ -13,7 +13,7 @@ export default function AuthLayout({
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-xs">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2.5 px-4 py-2.5 sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2.5 px-4 py-2 sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
           <Link href="/" className="shrink-0 rounded-md p-0.5">
             <BrandWordmark
               variant="auth"
@@ -28,10 +28,10 @@ export default function AuthLayout({
               variant="outline"
               shape="pill"
               size="sm"
-              className="min-h-11 px-3 text-muted-foreground hover:text-foreground sm:min-h-10 sm:px-3.5"
+              className="relative h-9 min-h-9 px-3 text-xs text-muted-foreground after:absolute after:-inset-y-1 after:inset-x-0 after:content-[''] hover:text-foreground sm:h-10 sm:min-h-10 sm:px-3.5 sm:text-sm"
             >
               <Link href="/">
-                <ArrowLeft className="size-4" weight="bold" aria-hidden="true" />
+                <ArrowLeft className="size-3.5 sm:size-4" weight="bold" aria-hidden="true" />
                 <span>Beranda</span>
               </Link>
             </Button>

@@ -62,7 +62,7 @@ export function LandingNavbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-xs">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 sm:py-3 lg:px-8">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6 sm:py-3 lg:px-8">
         <div className="flex min-w-0 items-center gap-4 lg:gap-7">
           <Link href="/" className="shrink-0 rounded-md p-0.5">
             <BrandWordmark
@@ -124,7 +124,7 @@ export function LandingNavbar() {
                 shape="pill"
                 size="sm"
                 aria-label="Buka menu navigasi"
-                className="min-h-11 gap-1.5 px-3.5 md:hidden"
+                className="relative h-9 min-h-9 gap-1.5 px-3 text-xs after:absolute after:-inset-y-1 after:inset-x-0 after:content-[''] sm:h-10 sm:min-h-10 sm:px-3.5 sm:text-sm md:hidden"
               >
                 <List className="size-4" weight="bold" aria-hidden="true" />
                 <span>Menu</span>

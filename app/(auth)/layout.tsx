@@ -48,8 +48,31 @@ export default function AuthLayout({
       </main>
 
       <footer className="border-t border-border bg-muted/40">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-center px-4 py-4 text-center text-xs text-muted-foreground sm:px-6 lg:px-8">
-          <span>Smart Photo Curation Assistant (SPCA)</span>
+        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:flex-row sm:px-6 lg:px-8">
+          <span>© 2026 Smart Photo Curation Assistant (SPCA)</span>
+          <nav
+            aria-label="Navigasi footer autentikasi"
+            className="flex flex-wrap items-center gap-4"
+          >
+            <Link
+              href="/#showcase"
+              className="transition-colors hover:text-foreground"
+            >
+              Preview
+            </Link>
+            <Link
+              href="/#workflow"
+              className="transition-colors hover:text-foreground"
+            >
+              Alur Kerja
+            </Link>
+            <Link
+              href="/#capabilities"
+              className="transition-colors hover:text-foreground"
+            >
+              Kapabilitas
+            </Link>
+          </nav>
         </div>
       </footer>
     </div>

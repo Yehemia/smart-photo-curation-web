@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from "@phosphor-icons/react";
 import { motion } from "motion/react";
+import { BrandWordmark } from "@/components/shared/brand-wordmark";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/auth-provider";
 import { HeroInteractiveShowcase } from "@/features/landing/hero-interactive-showcase";
@@ -218,8 +219,63 @@ export function LandingPageView() {
       </main>
 
       <footer className="border-t border-border bg-muted/40">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-center px-4 py-6 text-center text-xs text-muted-foreground sm:px-6 lg:px-8">
-          <span>Smart Photo Curation Assistant (SPCA)</span>
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+            <div className="flex flex-col gap-2">
+              <Link href="/" className="w-fit rounded-md p-0.5">
+                <BrandWordmark subtitle="Curation Workspace" />
+              </Link>
+              <p className="max-w-[44ch] text-xs leading-relaxed text-muted-foreground">
+                Workspace seleksi foto studio berbasis deteksi wajah dan 7 kelas
+                ekspresi, dengan ekspor arsip ZIP beresolusi asli.
+              </p>
+            </div>
+
+            <nav
+              aria-label="Navigasi footer"
+              className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground"
+            >
+              <a
+                href="#showcase"
+                className="transition-colors hover:text-foreground"
+              >
+                Preview
+              </a>
+              <a
+                href="#workflow"
+                className="transition-colors hover:text-foreground"
+              >
+                Alur Kerja
+              </a>
+              <a
+                href="#capabilities"
+                className="transition-colors hover:text-foreground"
+              >
+                Kapabilitas
+              </a>
+              <Link
+                href={ctaHref}
+                className="font-medium text-foreground transition-colors hover:text-accent"
+              >
+                {isAuthenticated ? "Workspace" : "Sign In"}
+              </Link>
+              {!isAuthenticated ? (
+                <Link
+                  href="/register"
+                  className="transition-colors hover:text-foreground"
+                >
+                  Daftar Akun
+                </Link>
+              ) : null}
+            </nav>
+          </div>
+
+          <div className="flex flex-col justify-between gap-2 border-t border-border/70 pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center">
+            <span>© 2026 Smart Photo Curation Assistant (SPCA)</span>
+            <span className="font-mono text-[11px]">
+              Kurasi Ekspresi Wajah · Ekspor ZIP Resolusi Asli
+            </span>
+          </div>
         </div>
       </footer>
     </div>

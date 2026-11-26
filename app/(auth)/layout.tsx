@@ -28,10 +28,10 @@ export default function AuthLayout({
               variant="outline"
               shape="pill"
               size="sm"
-              className="relative h-9 min-h-9 px-3 text-xs text-muted-foreground after:absolute after:-inset-y-1 after:inset-x-0 after:content-[''] hover:text-foreground sm:h-10 sm:min-h-10 sm:px-3.5 sm:text-sm"
+              className="hidden h-10 min-h-10 px-3.5 text-sm text-muted-foreground hover:text-foreground sm:inline-flex"
             >
               <Link href="/">
-                <ArrowLeft className="size-3.5 sm:size-4" weight="bold" aria-hidden="true" />
+                <ArrowLeft className="size-4" weight="bold" aria-hidden="true" />
                 <span>Beranda</span>
               </Link>
             </Button>

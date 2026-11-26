@@ -88,14 +88,16 @@ export function LandingNavbar() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-          <ThemeToggle />
+          <div className="hidden md:block">
+            <ThemeToggle />
+          </div>
 
           <Button
             asChild
             variant={navAuthVariant}
             shape="pill"
             size="sm"
-            className="hidden min-h-10 px-4 sm:inline-flex lg:px-4.5"
+            className="hidden min-h-10 px-4 md:inline-flex lg:px-4.5"
           >
             <Link href={navAuthHref}>
               {!isAuthenticated ? (
@@ -124,7 +126,7 @@ export function LandingNavbar() {
                 shape="pill"
                 size="sm"
                 aria-label="Buka menu navigasi"
-                className="relative h-9 min-h-9 gap-1.5 px-3 text-xs after:absolute after:-inset-y-1 after:inset-x-0 after:content-[''] sm:h-10 sm:min-h-10 sm:px-3.5 sm:text-sm md:hidden"
+                className="relative h-9 min-h-9 gap-1.5 px-3.5 text-xs after:absolute after:-inset-y-1 after:inset-x-0 after:content-[''] md:hidden"
               >
                 <List className="size-4" weight="bold" aria-hidden="true" />
                 <span>Menu</span>
@@ -152,6 +154,13 @@ export function LandingNavbar() {
                   </a>
                 ))}
               </nav>
+
+              <div className="flex items-center justify-between gap-3 border-t border-border pt-3.5">
+                <span className="text-xs font-medium text-muted-foreground">
+                  Tema Tampilan
+                </span>
+                <ThemeToggle />
+              </div>
 
               <div className="flex flex-col gap-2.5 border-t border-border pt-3.5">
                 <Button

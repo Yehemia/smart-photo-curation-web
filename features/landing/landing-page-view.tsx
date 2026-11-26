@@ -219,58 +219,76 @@ export function LandingPageView() {
       </main>
 
       <footer className="border-t border-border bg-muted/40">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-            <div className="flex flex-col gap-2">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-7 px-4 py-8 sm:gap-8 sm:px-6 sm:py-10 lg:px-8">
+          <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+            <div className="flex flex-col gap-2.5 sm:col-span-2 lg:col-span-6">
               <Link href="/" className="w-fit rounded-md p-0.5">
                 <BrandWordmark subtitle="Curation Workspace" />
               </Link>
-              <p className="max-w-[44ch] text-xs leading-relaxed text-muted-foreground">
+              <p className="max-w-[44ch] text-xs leading-relaxed text-muted-foreground sm:text-sm">
                 Workspace seleksi foto studio berbasis deteksi wajah dan 7 kelas
                 ekspresi, dengan ekspor arsip ZIP beresolusi asli.
               </p>
             </div>
 
-            <nav
-              aria-label="Navigasi footer"
-              className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground"
-            >
-              <a
-                href="#showcase"
-                className="transition-colors hover:text-foreground"
-              >
-                Preview
-              </a>
-              <a
-                href="#workflow"
-                className="transition-colors hover:text-foreground"
-              >
-                Alur Kerja
-              </a>
-              <a
-                href="#capabilities"
-                className="transition-colors hover:text-foreground"
-              >
-                Kapabilitas
-              </a>
-              <Link
-                href={ctaHref}
-                className="font-medium text-foreground transition-colors hover:text-accent"
-              >
-                {isAuthenticated ? "Workspace" : "Sign In"}
-              </Link>
-              {!isAuthenticated ? (
-                <Link
-                  href="/register"
-                  className="transition-colors hover:text-foreground"
+            <div className="grid grid-cols-2 gap-6 sm:col-span-2 sm:grid-cols-2 lg:col-span-6">
+              <div className="flex flex-col gap-2">
+                <h2 className="font-mono text-[11px] font-semibold tracking-wider text-accent uppercase">
+                  Navigasi
+                </h2>
+                <nav
+                  aria-label="Navigasi bagian landing page"
+                  className="flex flex-col gap-0.5 text-sm text-muted-foreground"
                 >
-                  Daftar Akun
-                </Link>
-              ) : null}
-            </nav>
+                  <a
+                    href="#showcase"
+                    className="inline-flex min-h-10 items-center transition-colors hover:text-foreground sm:min-h-8"
+                  >
+                    Preview
+                  </a>
+                  <a
+                    href="#workflow"
+                    className="inline-flex min-h-10 items-center transition-colors hover:text-foreground sm:min-h-8"
+                  >
+                    Alur Kerja
+                  </a>
+                  <a
+                    href="#capabilities"
+                    className="inline-flex min-h-10 items-center transition-colors hover:text-foreground sm:min-h-8"
+                  >
+                    Kapabilitas
+                  </a>
+                </nav>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <h2 className="font-mono text-[11px] font-semibold tracking-wider text-accent uppercase">
+                  Akses
+                </h2>
+                <nav
+                  aria-label="Navigasi akun SPCA"
+                  className="flex flex-col gap-0.5 text-sm text-muted-foreground"
+                >
+                  <Link
+                    href={ctaHref}
+                    className="inline-flex min-h-10 items-center font-medium text-foreground transition-colors hover:text-accent sm:min-h-8"
+                  >
+                    {isAuthenticated ? "Buka Workspace" : "Sign In"}
+                  </Link>
+                  {!isAuthenticated ? (
+                    <Link
+                      href="/register"
+                      className="inline-flex min-h-10 items-center transition-colors hover:text-foreground sm:min-h-8"
+                    >
+                      Daftar Akun
+                    </Link>
+                  ) : null}
+                </nav>
+              </div>
+            </div>
           </div>
 
-          <div className="flex flex-col justify-between gap-2 border-t border-border/70 pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center">
+          <div className="flex flex-col items-center justify-between gap-2 border-t border-border/70 pt-5 text-center text-xs text-muted-foreground sm:flex-row sm:text-left">
             <span>© 2026 Smart Photo Curation Assistant (SPCA)</span>
             <span className="font-mono text-[11px]">
               Kurasi Ekspresi Wajah · Ekspor ZIP Resolusi Asli

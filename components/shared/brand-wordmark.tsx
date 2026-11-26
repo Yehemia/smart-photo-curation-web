@@ -4,6 +4,7 @@ import { cn } from "cn";
 interface BrandWordmarkProps {
   subtitle?: string;
   compact?: boolean;
+  hideSubtitleOnMobile?: boolean;
   variant?: "default" | "auth";
   className?: string;
 }
@@ -11,6 +12,7 @@ interface BrandWordmarkProps {
 export function BrandWordmark({
   subtitle,
   compact = false,
+  hideSubtitleOnMobile = false,
   variant = "default",
   className,
 }: BrandWordmarkProps) {
@@ -32,12 +34,12 @@ export function BrandWordmark({
   }
 
   const isAuth = variant === "auth";
-  const imgSizeClass = isAuth ? "h-9 w-auto sm:h-10" : "h-9 w-auto";
+  const imgSizeClass = isAuth ? "h-8 w-auto sm:h-10" : "h-8 w-auto sm:h-9";
   const imgWidth = isAuth ? 150 : 142;
   const imgHeight = isAuth ? 40 : 38;
 
   return (
-    <div className={cn("flex flex-col items-start gap-1", className)}>
+    <div className={cn("flex flex-col items-start gap-0.5 sm:gap-1", className)}>
       <Image
         src="/spca-logo-horizontal-on-dark.svg"
         alt="SPCA - Smart Photo Curation Assistant"
@@ -57,7 +59,14 @@ export function BrandWordmark({
         className={cn("block dark:hidden", imgSizeClass)}
       />
       {subtitle ? (
-        <span className="block truncate text-xs opacity-75">{subtitle}</span>
+        <span
+          className={cn(
+            "truncate text-xs opacity-75",
+            hideSubtitleOnMobile ? "hidden sm:block" : "block"
+          )}
+        >
+          {subtitle}
+        </span>
       ) : null}
     </div>
   );

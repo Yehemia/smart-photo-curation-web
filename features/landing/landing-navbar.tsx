@@ -62,18 +62,24 @@ export function LandingNavbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-xs">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-6">
-          <Link href="/" className="rounded-md p-0.5">
-            <BrandWordmark subtitle="Curation Workspace" />
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 sm:py-3 lg:px-8">
+        <div className="flex min-w-0 items-center gap-4 lg:gap-7">
+          <Link href="/" className="shrink-0 rounded-md p-0.5">
+            <BrandWordmark
+              subtitle="Curation Workspace"
+              hideSubtitleOnMobile
+            />
           </Link>
 
-          <nav aria-label="Navigasi landing page" className="hidden items-center gap-1 md:flex">
+          <nav
+            aria-label="Navigasi landing page"
+            className="hidden items-center gap-0.5 md:flex lg:gap-1"
+          >
             {NAV_LINKS.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground"
+                className="rounded-full px-2.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground lg:px-3.5"
               >
                 {item.label}
               </a>
@@ -81,17 +87,15 @@ export function LandingNavbar() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-2.5">
-          <div className="hidden sm:block">
-            <ThemeToggle />
-          </div>
+        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+          <ThemeToggle />
 
           <Button
             asChild
             variant={navAuthVariant}
             shape="pill"
             size="sm"
-            className="min-h-11 px-3.5 sm:min-h-10 sm:px-4.5"
+            className="hidden min-h-10 px-4 sm:inline-flex lg:px-4.5"
           >
             <Link href={navAuthHref}>
               {!isAuthenticated ? (
@@ -120,14 +124,14 @@ export function LandingNavbar() {
                 shape="pill"
                 size="sm"
                 aria-label="Buka menu navigasi"
-                className="min-h-11 gap-1.5 px-3 md:hidden"
+                className="min-h-11 gap-1.5 px-3.5 md:hidden"
               >
                 <List className="size-4" weight="bold" aria-hidden="true" />
                 <span>Menu</span>
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-h-[90dvh] overflow-y-auto overscroll-contain sm:max-w-xs">
-              <DialogHeader>
+            <DialogContent className="top-3 right-3 left-3 max-h-[calc(100dvh-1.5rem)] w-auto max-w-none translate-x-0 translate-y-0 overflow-y-auto overscroll-contain rounded-2xl p-5 sm:top-4 sm:right-4 sm:left-auto sm:w-80">
+              <DialogHeader className="text-left">
                 <DialogTitle className="font-display text-base font-semibold">
                   Navigasi SPCA
                 </DialogTitle>
@@ -136,29 +140,23 @@ export function LandingNavbar() {
                 </DialogDescription>
               </DialogHeader>
 
-              <nav aria-label="Menu mobile" className="flex flex-col gap-1.5">
+              <nav aria-label="Menu mobile" className="flex flex-col gap-1">
                 {NAV_LINKS.map((item) => (
                   <a
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-foreground hover:bg-secondary"
+                    className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
                   >
                     {item.label}
                   </a>
                 ))}
               </nav>
 
-              <div className="flex flex-col gap-3 border-t border-border pt-3">
-                <div className="flex items-center justify-between gap-3 sm:hidden">
-                  <span className="text-xs font-medium text-muted-foreground">
-                    Tema Tampilan
-                  </span>
-                  <ThemeToggle />
-                </div>
+              <div className="flex flex-col gap-2.5 border-t border-border pt-3.5">
                 <Button
                   asChild
-                  variant={navAuthVariant}
+                  variant={isAuthenticated ? "default" : "highlight"}
                   shape="pill"
                   onClick={() => setMobileMenuOpen(false)}
                   className="min-h-11 w-full"
@@ -173,6 +171,17 @@ export function LandingNavbar() {
                     ) : null}
                   </Link>
                 </Button>
+                {!isAuthenticated ? (
+                  <Button
+                    asChild
+                    variant="outline"
+                    shape="pill"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="min-h-11 w-full"
+                  >
+                    <Link href="/register">Daftar Akun Baru</Link>
+                  </Button>
+                ) : null}
               </div>
             </DialogContent>
           </Dialog>

@@ -13,21 +13,22 @@ export default function AuthLayout({
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-xs">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 sm:py-3 lg:px-8">
-          <Link href="/" className="rounded-md p-0.5">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2.5 px-4 py-2.5 sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
+          <Link href="/" className="shrink-0 rounded-md p-0.5">
             <BrandWordmark
               variant="auth"
               subtitle="Curation Workspace"
+              hideSubtitleOnMobile
             />
           </Link>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <Button
               asChild
-              variant="ghost"
+              variant="outline"
               shape="pill"
               size="sm"
-              className="hidden min-h-10 px-3.5 text-muted-foreground hover:text-foreground sm:inline-flex"
+              className="min-h-11 px-3 text-muted-foreground hover:text-foreground sm:min-h-10 sm:px-3.5"
             >
               <Link href="/">
                 <ArrowLeft className="size-4" weight="bold" aria-hidden="true" />
@@ -48,27 +49,27 @@ export default function AuthLayout({
       </main>
 
       <footer className="border-t border-border bg-muted/40">
-        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:flex-row sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-2 px-4 py-4 text-center text-xs text-muted-foreground sm:flex-row sm:px-6 sm:text-left lg:px-8">
           <span>© 2026 Smart Photo Curation Assistant (SPCA)</span>
           <nav
             aria-label="Navigasi footer autentikasi"
-            className="flex flex-wrap items-center gap-4"
+            className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 sm:gap-x-4"
           >
             <Link
               href="/#showcase"
-              className="transition-colors hover:text-foreground"
+              className="inline-flex min-h-10 items-center px-1.5 transition-colors hover:text-foreground sm:min-h-8"
             >
               Preview
             </Link>
             <Link
               href="/#workflow"
-              className="transition-colors hover:text-foreground"
+              className="inline-flex min-h-10 items-center px-1.5 transition-colors hover:text-foreground sm:min-h-8"
             >
               Alur Kerja
             </Link>
             <Link
               href="/#capabilities"
-              className="transition-colors hover:text-foreground"
+              className="inline-flex min-h-10 items-center px-1.5 transition-colors hover:text-foreground sm:min-h-8"
             >
               Kapabilitas
             </Link>

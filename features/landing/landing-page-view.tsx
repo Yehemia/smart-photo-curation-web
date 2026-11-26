@@ -85,7 +85,7 @@ export function LandingPageView() {
                 mengekspor arsip ZIP resolusi asli tanpa repot.
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="pt-1">
                 <Button
                   asChild
                   variant="highlight"
@@ -97,17 +97,6 @@ export function LandingPageView() {
                     <ArrowRight weight="bold" aria-hidden="true" />
                   </Link>
                 </Button>
-
-                {!isAuthenticated ? (
-                  <Button
-                    asChild
-                    variant="outline"
-                    size="lg"
-                    className="min-h-12 px-5 text-sm"
-                  >
-                    <Link href="/register">Daftar Akun</Link>
-                  </Button>
-                ) : null}
               </div>
 
               <p className="font-mono text-xs text-muted-foreground">
@@ -207,7 +196,7 @@ export function LandingPageView() {
               Masuk ke workspace untuk membuat project baru, unggah batch foto,
               dan tinjau prediksi ekspresi secara interaktif.
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <div className="pt-1">
               <Button
                 asChild
                 variant="highlight"
@@ -219,16 +208,6 @@ export function LandingPageView() {
                   <ArrowRight weight="bold" aria-hidden="true" />
                 </Link>
               </Button>
-              {!isAuthenticated ? (
-                <Button
-                  asChild
-                  variant="outline"
-                  size="lg"
-                  className="min-h-12 px-5 text-sm"
-                >
-                  <Link href="/register">Buat Akun Baru</Link>
-                </Button>
-              ) : null}
             </div>
           </div>
         </section>
@@ -237,20 +216,12 @@ export function LandingPageView() {
       <footer className="border-t border-border bg-muted/40">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-muted-foreground sm:px-6 lg:px-8">
           <span>Smart Photo Curation Assistant (SPCA)</span>
-          <div className="flex items-center gap-4">
-            <Link
-              href={ctaHref}
-              className="underline-offset-4 hover:text-foreground hover:underline"
-            >
-              {ctaLabel}
-            </Link>
-            <Link
-              href="/design-system"
-              className="underline-offset-4 hover:text-foreground hover:underline"
-            >
-              Referensi Design System
-            </Link>
-          </div>
+          <Link
+            href="/design-system"
+            className="underline-offset-4 hover:text-foreground hover:underline"
+          >
+            Referensi Design System
+          </Link>
         </div>
       </footer>
     </div>

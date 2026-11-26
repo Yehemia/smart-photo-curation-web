@@ -85,17 +85,6 @@ export function LandingNavbar() {
             <ThemeToggle />
           </div>
 
-          {!isAuthenticated ? (
-            <Button
-              asChild
-              variant="ghost"
-              size="sm"
-              className="hidden min-h-10 sm:inline-flex"
-            >
-              <Link href="/login">Masuk</Link>
-            </Button>
-          ) : null}
-
           <Button
             asChild
             variant="highlight"

@@ -89,16 +89,25 @@ export function LandingNavbar() {
           <Button
             asChild
             variant={navAuthVariant}
+            shape="pill"
             size="sm"
-            className="min-h-11 px-4 sm:min-h-10"
+            className="min-h-11 px-4.5 sm:min-h-10"
           >
             <Link href={navAuthHref}>
               {!isAuthenticated ? (
-                <SignIn className="size-4" weight="bold" aria-hidden="true" />
+                <SignIn
+                  className="size-4 transition-transform duration-200 group-hover/button:translate-x-0.5"
+                  weight="bold"
+                  aria-hidden="true"
+                />
               ) : null}
               <span>{navAuthLabel}</span>
               {isAuthenticated ? (
-                <ArrowRight weight="bold" aria-hidden="true" />
+                <ArrowRight
+                  className="transition-transform duration-200 group-hover/button:translate-x-0.5"
+                  weight="bold"
+                  aria-hidden="true"
+                />
               ) : null}
             </Link>
           </Button>
@@ -108,6 +117,7 @@ export function LandingNavbar() {
               <Button
                 type="button"
                 variant="outline"
+                shape="pill"
                 size="icon-sm"
                 aria-label="Buka menu navigasi"
                 className="min-h-11 min-w-11 md:hidden"
@@ -148,6 +158,7 @@ export function LandingNavbar() {
                 <Button
                   asChild
                   variant={navAuthVariant}
+                  shape="pill"
                   onClick={() => setMobileMenuOpen(false)}
                   className="min-h-11 w-full"
                 >

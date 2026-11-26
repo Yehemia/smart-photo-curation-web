@@ -83,12 +83,17 @@ export function LandingPageView() {
                 <Button
                   asChild
                   variant="highlight"
+                  shape="pill"
                   size="lg"
-                  className="min-h-12 px-6 text-sm font-medium"
+                  className="min-h-12 px-7 text-sm font-semibold"
                 >
                   <Link href={ctaHref}>
                     <span>{ctaLabel}</span>
-                    <ArrowRight weight="bold" aria-hidden="true" />
+                    <ArrowRight
+                      className="transition-transform duration-200 group-hover/button:translate-x-0.5"
+                      weight="bold"
+                      aria-hidden="true"
+                    />
                   </Link>
                 </Button>
               </div>
@@ -194,12 +199,17 @@ export function LandingPageView() {
               <Button
                 asChild
                 variant="highlight"
+                shape="pill"
                 size="lg"
-                className="min-h-12 px-6 text-sm font-medium"
+                className="min-h-12 px-7 text-sm font-semibold"
               >
                 <Link href={ctaHref}>
                   <span>{ctaLabel}</span>
-                  <ArrowRight weight="bold" aria-hidden="true" />
+                  <ArrowRight
+                    className="transition-transform duration-200 group-hover/button:translate-x-0.5"
+                    weight="bold"
+                    aria-hidden="true"
+                  />
                 </Link>
               </Button>
             </div>

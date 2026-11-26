@@ -2,9 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { Aperture } from "@phosphor-icons/react";
-import { cn } from "cn";
 import { motion } from "motion/react";
 import { FaceBboxOverlay } from "@/features/curation/face-bbox-overlay";
 import { SHOWCASE_SAMPLES } from "@/features/landing/showcase-data";
@@ -18,11 +16,6 @@ interface AuthSplitShellProps {
   description: string;
   children: React.ReactNode;
 }
-
-const AUTH_TABS = [
-  { key: "login", href: "/login", label: "Masuk" },
-  { key: "register", href: "/register", label: "Daftar Akun" },
-] as const;
 
 const STUDIO_COPY = {
   login: {
@@ -146,30 +139,6 @@ export function AuthSplitShell({
         </aside>
 
         <div className="flex flex-col justify-center gap-6 p-6 sm:p-8 lg:col-span-6 lg:p-10">
-          <nav
-            aria-label="Pilih mode autentikasi"
-            className="grid grid-cols-2 rounded-full border border-border bg-muted/90 p-1 shadow-xs"
-          >
-            {AUTH_TABS.map((tab) => {
-              const isActive = mode === tab.key;
-              return (
-                <Link
-                  key={tab.key}
-                  href={tab.href}
-                  aria-current={isActive ? "page" : undefined}
-                  className={cn(
-                    "inline-flex min-h-11 items-center justify-center rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-9",
-                    isActive
-                      ? "bg-card text-foreground ring-1 ring-border shadow-xs dark:bg-secondary dark:shadow-[0_1px_2px_rgba(0,0,0,0.28)]"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {tab.label}
-                </Link>
-              );
-            })}
-          </nav>
-
           <div className="flex flex-col gap-1.5">
             <h1
               id={headingId}

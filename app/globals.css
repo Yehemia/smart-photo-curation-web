@@ -277,7 +277,7 @@
   html {
     font-family: var(--font-sans);
     accent-color: var(--primary);
-    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    scrollbar-width: none;
   }
 
   body {
@@ -286,6 +286,7 @@
     line-height: 1.55;
     overflow-wrap: break-word;
     text-align: start;
+    scrollbar-width: none;
   }
 
   h1,
@@ -334,18 +335,10 @@
   }
 }
 
-@supports not (scrollbar-color: auto) {
-  ::-webkit-scrollbar {
-    width: 12px;
-    height: 12px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: var(--scrollbar-track);
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: var(--scrollbar-thumb);
+@supports not (scrollbar-width: none) {
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
   }
 }
 

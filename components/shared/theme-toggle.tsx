@@ -5,7 +5,9 @@ import {
   useId,
   useLayoutEffect,
   useSyncExternalStore,
+  type MouseEvent,
 } from "react";
+import { flushSync } from "react-dom";
 import { Moon, Sun } from "@phosphor-icons/react";
 import { cn } from "cn";
 import { motion } from "motion/react";
@@ -69,11 +71,73 @@ export function ThemeToggle({ className }: { className?: string }) {
     applyThemeToDocument(theme);
   }, [theme]);
 
-  const handleSelect = useCallback((next: ThemePreference) => {
-    persistTheme(next);
-    applyThemeToDocument(next);
-    window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
-  }, []);
+  const handleSelect = useCallback(
+    (next: ThemePreference, event: MouseEvent<HTMLButtonElement>) => {
+      if (next === theme) return;
+
+      const commitTheme = () => {
+        persistTheme(next);
+        applyThemeToDocument(next);
+        window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+      };
+
+      type DocumentWithViewTransition = Document & {
+        startViewTransition?: (updateCallback: () => void) => {
+          ready: Promise<void>;
+        };
+      };
+
+      const doc = document as DocumentWithViewTransition;
+      const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      if (!doc.startViewTransition || reducedMotion) {
+        commitTheme();
+        return;
+      }
+
+      const rect = event.currentTarget.getBoundingClientRect();
+      const hasBounds = rect.width > 0 && rect.height > 0;
+      const x = hasBounds ? rect.left + rect.width / 2 : window.innerWidth / 2;
+      const y = hasBounds ? rect.top + rect.height / 2 : window.innerHeight / 2;
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      let transition: { ready: Promise<void> } | undefined;
+      try {
+        transition = doc.startViewTransition(() => {
+          flushSync(() => {
+            commitTheme();
+          });
+        });
+      } catch {
+        commitTheme();
+        return;
+      }
+
+      transition.ready
+        .then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 520,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              pseudoElement: "::view-transition-new(root)",
+            }
+          );
+        })
+        .catch(() => {});
+    },
+    [theme]
+  );
 
   return (
     <div
@@ -93,7 +157,7 @@ export function ThemeToggle({ className }: { className?: string }) {
             <TooltipTrigger asChild>
               <button
                 type="button"
-                onClick={() => handleSelect(value)}
+                onClick={(event) => handleSelect(value, event)}
                 aria-pressed={active}
                 aria-label={`Tema ${label}`}
                 className={cn(
@@ -108,8 +172,8 @@ export function ThemeToggle({ className }: { className?: string }) {
                     layoutId={`spca-theme-thumb-${thumbId}`}
                     transition={{
                       type: "spring",
-                      stiffness: 460,
-                      damping: 32,
+                      stiffness: 420,
+                      damping: 30,
                       mass: 0.78,
                     }}
                     aria-hidden="true"
@@ -126,19 +190,19 @@ export function ThemeToggle({ className }: { className?: string }) {
                   aria-hidden="true"
                   className="inline-flex items-center justify-center"
                   animate={{
-                    rotate: active ? (isSun ? 90 : 0) : isSun ? 0 : -28,
-                    scale: active ? 1.08 : 0.92,
-                    opacity: active ? 1 : 0.72,
+                    rotate: active ? (isSun ? 22.5 : 0) : isSun ? -45 : -32,
+                    scale: active ? 1.08 : 0.9,
+                    opacity: active ? 1 : 0.65,
                   }}
                   whileHover={{
-                    rotate: isSun ? (active ? 135 : 45) : active ? -12 : -18,
-                    scale: 1.14,
+                    rotate: isSun ? (active ? 67.5 : 0) : active ? -14 : -10,
+                    scale: 1.15,
                   }}
                   whileTap={{ scale: 0.88 }}
                   transition={{
                     type: "spring",
-                    stiffness: 340,
-                    damping: 20,
+                    stiffness: 300,
+                    damping: 19,
                   }}
                 >
                   <Icon

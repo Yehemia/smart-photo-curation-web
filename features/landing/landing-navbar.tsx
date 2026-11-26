@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, List } from "@phosphor-icons/react";
+import { ArrowRight, List, SignIn } from "@phosphor-icons/react";
 import { BrandWordmark } from "@/components/shared/brand-wordmark";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -56,8 +56,9 @@ export function LandingNavbar() {
     };
   }, []);
 
-  const primaryHref = isAuthenticated ? "/dashboard" : "/login";
-  const primaryLabel = isAuthenticated ? "Buka Workspace" : "Get Started";
+  const navAuthHref = isAuthenticated ? "/dashboard" : "/login";
+  const navAuthLabel = isAuthenticated ? "Buka Workspace" : "Sign In";
+  const navAuthVariant = isAuthenticated ? "default" : "outline";
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-xs">
@@ -87,13 +88,18 @@ export function LandingNavbar() {
 
           <Button
             asChild
-            variant="highlight"
+            variant={navAuthVariant}
             size="sm"
             className="min-h-11 px-4 sm:min-h-10"
           >
-            <Link href={primaryHref}>
-              <span>{primaryLabel}</span>
-              <ArrowRight weight="bold" aria-hidden="true" />
+            <Link href={navAuthHref}>
+              {!isAuthenticated ? (
+                <SignIn className="size-4" weight="bold" aria-hidden="true" />
+              ) : null}
+              <span>{navAuthLabel}</span>
+              {isAuthenticated ? (
+                <ArrowRight weight="bold" aria-hidden="true" />
+              ) : null}
             </Link>
           </Button>
 
@@ -141,13 +147,18 @@ export function LandingNavbar() {
                 </div>
                 <Button
                   asChild
-                  variant="highlight"
+                  variant={navAuthVariant}
                   onClick={() => setMobileMenuOpen(false)}
                   className="min-h-11 w-full"
                 >
-                  <Link href={primaryHref}>
-                    <span>{primaryLabel}</span>
-                    <ArrowRight weight="bold" aria-hidden="true" />
+                  <Link href={navAuthHref}>
+                    {!isAuthenticated ? (
+                      <SignIn className="size-4" weight="bold" aria-hidden="true" />
+                    ) : null}
+                    <span>{navAuthLabel}</span>
+                    {isAuthenticated ? (
+                      <ArrowRight weight="bold" aria-hidden="true" />
+                    ) : null}
                   </Link>
                 </Button>
               </div>

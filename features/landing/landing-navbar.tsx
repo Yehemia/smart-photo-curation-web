@@ -133,7 +133,12 @@ export function LandingNavbar() {
               </nav>
 
               <div className="flex flex-col gap-3 border-t border-border pt-3">
-                <ThemeToggle className="w-full justify-center" />
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs font-medium text-muted-foreground">
+                    Tema Tampilan
+                  </span>
+                  <ThemeToggle />
+                </div>
                 <Button
                   asChild
                   variant="highlight"

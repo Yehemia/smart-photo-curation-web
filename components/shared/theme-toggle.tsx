@@ -10,6 +10,11 @@ import { Moon, Sun } from "@phosphor-icons/react";
 import { cn } from "cn";
 import { motion } from "motion/react";
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
   applyThemeToDocument,
   DEFAULT_THEME,
   persistTheme,
@@ -81,52 +86,76 @@ export function ThemeToggle({ className }: { className?: string }) {
     >
       {THEME_OPTIONS.map(({ value, label, Icon }) => {
         const active = theme === value;
+        const isSun = value === "light";
 
         return (
-          <button
-            key={value}
-            type="button"
-            onClick={() => handleSelect(value)}
-            aria-pressed={active}
-            aria-label={`Tema ${label}`}
-            className={cn(
-              "relative z-10 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8 sm:text-[13px]",
-              active
-                ? "text-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {active ? (
-              <motion.span
-                layoutId={`spca-theme-thumb-${thumbId}`}
-                transition={{
-                  type: "spring",
-                  stiffness: 460,
-                  damping: 34,
-                  mass: 0.8,
-                }}
-                aria-hidden="true"
+          <Tooltip key={value}>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={() => handleSelect(value)}
+                aria-pressed={active}
+                aria-label={`Tema ${label}`}
                 className={cn(
-                  "absolute inset-0 -z-10 rounded-full ring-1 ring-border",
-                  value === "dark"
-                    ? "bg-secondary shadow-[0_1px_2px_rgba(0,0,0,0.28)]"
-                    : "bg-card shadow-xs"
+                  "group relative z-10 inline-flex size-11 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:size-8",
+                  active
+                    ? "text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
                 )}
-              />
-            ) : null}
+              >
+                {active ? (
+                  <motion.span
+                    layoutId={`spca-theme-thumb-${thumbId}`}
+                    transition={{
+                      type: "spring",
+                      stiffness: 460,
+                      damping: 32,
+                      mass: 0.78,
+                    }}
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute inset-0 -z-10 rounded-full ring-1 ring-border",
+                      value === "dark"
+                        ? "bg-secondary shadow-[0_1px_2px_rgba(0,0,0,0.28)]"
+                        : "bg-card shadow-xs"
+                    )}
+                  />
+                ) : null}
 
-            <Icon
-              className={cn(
-                "size-3.5 shrink-0 transition-transform duration-200",
-                active && value === "dark" && "text-accent",
-                active && value === "light" && "text-highlight",
-                !active && "opacity-80"
-              )}
-              weight={active ? "fill" : "regular"}
-              aria-hidden="true"
-            />
-            <span>{label}</span>
-          </button>
+                <motion.span
+                  aria-hidden="true"
+                  className="inline-flex items-center justify-center"
+                  animate={{
+                    rotate: active ? (isSun ? 90 : 0) : isSun ? 0 : -28,
+                    scale: active ? 1.08 : 0.92,
+                    opacity: active ? 1 : 0.72,
+                  }}
+                  whileHover={{
+                    rotate: isSun ? (active ? 135 : 45) : active ? -12 : -18,
+                    scale: 1.14,
+                  }}
+                  whileTap={{ scale: 0.88 }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 340,
+                    damping: 20,
+                  }}
+                >
+                  <Icon
+                    className={cn(
+                      "size-4 shrink-0 transition-colors duration-200",
+                      active && value === "dark" && "text-accent",
+                      active && value === "light" && "text-highlight"
+                    )}
+                    weight={active ? "fill" : "regular"}
+                  />
+                </motion.span>
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={6}>
+              Mode {label}
+            </TooltipContent>
+          </Tooltip>
         );
       })}
     </div>

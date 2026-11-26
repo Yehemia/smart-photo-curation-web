@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 import { BrandWordmark } from "@/components/shared/brand-wordmark";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { Button } from "@/components/ui/button";
 import { GuestGuard } from "@/features/auth/auth-guard";
 
 export default function AuthLayout({
@@ -10,28 +12,43 @@ export default function AuthLayout({
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <header className="border-b border-border bg-background">
-        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <Link href="/login" className="rounded-md p-1">
+      <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-xs">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+          <Link href="/" className="rounded-md p-0.5">
             <BrandWordmark
               variant="auth"
-              subtitle="Smart Photo Curation Assistant"
+              subtitle="Curation Workspace"
             />
           </Link>
-          <ThemeToggle />
+
+          <div className="flex items-center gap-2.5">
+            <Button
+              asChild
+              variant="ghost"
+              shape="pill"
+              size="sm"
+              className="hidden min-h-10 px-3.5 text-muted-foreground hover:text-foreground sm:inline-flex"
+            >
+              <Link href="/">
+                <ArrowLeft className="size-4" weight="bold" aria-hidden="true" />
+                <span>Beranda</span>
+              </Link>
+            </Button>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto flex w-full max-w-5xl flex-1 items-center justify-center px-4 py-10 outline-none sm:px-6"
+        className="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-4 py-6 outline-none sm:px-6 sm:py-10 lg:px-8"
       >
         <GuestGuard>{children}</GuestGuard>
       </main>
 
-      <footer className="border-t border-border bg-muted/50">
-        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:px-6">
+      <footer className="border-t border-border bg-muted/40">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:px-6 lg:px-8">
           <span>Smart Photo Curation Assistant (SPCA)</span>
           <Link
             href="/design-system"

@@ -3,19 +3,18 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeSlash, UserPlus, WarningCircle } from "@phosphor-icons/react";
+import { EnvelopeSimple, LockKey, UserPlus } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  AuthErrorBanner,
+  AuthFieldError,
+  AuthInputIconField,
+  AuthPasswordVisibilityToggle,
+} from "@/features/auth/auth-form-fields";
 import { useAuth } from "@/features/auth/auth-provider";
+import { AuthSplitShell } from "@/features/auth/auth-split-shell";
 import { ApiClientError } from "@/lib/api-client";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -96,46 +95,32 @@ export function RegisterForm() {
   }
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader className="gap-1.5">
-        <CardTitle className="font-display text-xl font-semibold">
-          <h1>Buat Akun SPCA</h1>
-        </CardTitle>
-        <CardDescription>
-          Daftar untuk membuat project pemotretan, mengunggah batch foto, dan
-          mengelola kurasi ekspresi wajah.
-        </CardDescription>
-      </CardHeader>
+    <AuthSplitShell
+      mode="register"
+      headingId="register-heading"
+      title="Buat Akun SPCA"
+      description="Daftar untuk membuat project pemotretan, mengunggah batch foto, dan mengelola kurasi ekspresi wajah."
+    >
+      <form
+        onSubmit={handleSubmit}
+        method="POST"
+        noValidate
+        aria-labelledby="register-heading"
+        className="flex flex-col gap-5"
+      >
+        <AuthErrorBanner message={errors.form} />
 
-      <CardContent>
-        <form
-          onSubmit={handleSubmit}
-          method="POST"
-          noValidate
-          className="flex flex-col gap-5"
-        >
-          {errors.form ? (
-            <div
-              role="alert"
-              className="flex items-start gap-2 rounded-md border border-status-reject-border bg-status-reject-surface p-3 text-sm text-status-reject"
-            >
-              <WarningCircle
-                className="mt-0.5 size-4 shrink-0"
-                weight="bold"
-                aria-hidden="true"
-              />
-              <span>{errors.form}</span>
-            </div>
-          ) : null}
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="register-email">Email</Label>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="register-email">Email</Label>
+          <AuthInputIconField
+            icon={<EnvelopeSimple className="size-4" weight="regular" />}
+          >
             <Input
               ref={emailRef}
               id="register-email"
               name="email"
               type="email"
-              autoComplete="email"
+              autoComplete="username"
               autoCorrect="off"
               autoCapitalize="none"
               spellCheck={false}
@@ -146,106 +131,85 @@ export function RegisterForm() {
               onChange={(event) => {
                 setEmail(event.target.value);
                 if (errors.email || errors.form) {
-                  setErrors((prev) => ({ ...prev, email: undefined, form: undefined }));
+                  setErrors((prev) => ({
+                    ...prev,
+                    email: undefined,
+                    form: undefined,
+                  }));
                 }
               }}
               aria-invalid={Boolean(errors.email)}
               aria-describedby={
                 errors.email ? "register-email-error" : undefined
               }
+              className="pl-10"
             />
-            {errors.email ? (
-              <p
-                id="register-email-error"
-                role="alert"
-                className="flex items-center gap-1.5 text-xs text-status-reject"
-              >
-                <WarningCircle
-                  className="size-3.5 shrink-0"
-                  weight="bold"
-                  aria-hidden="true"
-                />
-                <span>{errors.email}</span>
-              </p>
-            ) : null}
-          </div>
+          </AuthInputIconField>
+          <AuthFieldError id="register-email-error" message={errors.email} />
+        </div>
 
-          <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-baseline justify-between gap-2">
             <Label htmlFor="register-password">Password</Label>
-            <p
+            <span
               id="register-password-hint"
               className="text-xs text-muted-foreground"
             >
-              Minimal 8 karakter.
-            </p>
-            <div className="relative flex items-center">
-              <Input
-                ref={passwordRef}
-                id="register-password"
-                name="password"
-                type={showPassword ? "text" : "password"}
-                autoComplete="new-password"
-                minLength={8}
-                enterKeyHint="next"
-                required
-                placeholder="Minimal 8 karakter"
-                value={password}
-                onChange={(event) => {
-                  setPassword(event.target.value);
-                  if (errors.password || errors.form) {
-                    setErrors((prev) => ({
-                      ...prev,
-                      password: undefined,
-                      form: undefined,
-                    }));
-                  }
-                }}
-                aria-invalid={Boolean(errors.password)}
-                aria-describedby={
-                  errors.password
-                    ? "register-password-hint register-password-error"
-                    : "register-password-hint"
-                }
-                className="pr-12"
-              />
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-pressed={showPassword}
-                aria-label={
-                  showPassword ? "Sembunyikan password" : "Tampilkan password"
-                }
-                className="absolute right-1 min-h-9 min-w-9"
-              >
-                {showPassword ? (
-                  <EyeSlash className="size-4" aria-hidden="true" />
-                ) : (
-                  <Eye className="size-4" aria-hidden="true" />
-                )}
-              </Button>
-            </div>
-            {errors.password ? (
-              <p
-                id="register-password-error"
-                role="alert"
-                className="flex items-center gap-1.5 text-xs text-status-reject"
-              >
-                <WarningCircle
-                  className="size-3.5 shrink-0"
-                  weight="bold"
-                  aria-hidden="true"
-                />
-                <span>{errors.password}</span>
-              </p>
-            ) : null}
+              Minimal 8 karakter
+            </span>
           </div>
+          <AuthInputIconField
+            icon={<LockKey className="size-4" weight="regular" />}
+            trailingAction={
+              <AuthPasswordVisibilityToggle
+                visible={showPassword}
+                onToggle={() => setShowPassword((prev) => !prev)}
+              />
+            }
+          >
+            <Input
+              ref={passwordRef}
+              id="register-password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              minLength={8}
+              enterKeyHint="next"
+              required
+              placeholder="Minimal 8 karakter"
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                if (errors.password || errors.form) {
+                  setErrors((prev) => ({
+                    ...prev,
+                    password: undefined,
+                    form: undefined,
+                  }));
+                }
+              }}
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={
+                errors.password
+                  ? "register-password-hint register-password-error"
+                  : "register-password-hint"
+              }
+              className="pr-12 pl-10"
+            />
+          </AuthInputIconField>
+          <AuthFieldError
+            id="register-password-error"
+            message={errors.password}
+          />
+        </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="register-confirm-password">
-              Konfirmasi Password
-            </Label>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="register-confirm-password">
+            Konfirmasi Password
+          </Label>
+          <AuthInputIconField
+            icon={<LockKey className="size-4" weight="regular" />}
+          >
             <Input
               ref={confirmRef}
               id="register-confirm-password"
@@ -270,36 +234,33 @@ export function RegisterForm() {
               aria-describedby={
                 errors.confirmPassword ? "register-confirm-error" : undefined
               }
+              className="pl-10"
             />
-            {errors.confirmPassword ? (
-              <p
-                id="register-confirm-error"
-                role="alert"
-                className="flex items-center gap-1.5 text-xs text-status-reject"
-              >
-                <WarningCircle
-                  className="size-3.5 shrink-0"
-                  weight="bold"
-                  aria-hidden="true"
-                />
-                <span>{errors.confirmPassword}</span>
-              </p>
-            ) : null}
-          </div>
+          </AuthInputIconField>
+          <AuthFieldError
+            id="register-confirm-error"
+            message={errors.confirmPassword}
+          />
+        </div>
 
-          <Button
-            type="submit"
-            variant="highlight"
-            disabled={submitting}
-            className="w-full"
-          >
-            <UserPlus weight="bold" aria-hidden="true" />
-            <span>{submitting ? "Mendaftarkan akun..." : "Buat Akun"}</span>
-          </Button>
-        </form>
-      </CardContent>
+        <Button
+          type="submit"
+          variant="highlight"
+          shape="pill"
+          size="lg"
+          disabled={submitting}
+          className="mt-1 w-full"
+        >
+          <UserPlus
+            className="transition-transform duration-200 group-hover/button:translate-x-0.5"
+            weight="bold"
+            aria-hidden="true"
+          />
+          <span>{submitting ? "Mendaftarkan akun..." : "Buat Akun SPCA"}</span>
+        </Button>
+      </form>
 
-      <CardFooter className="justify-between text-sm text-muted-foreground">
+      <div className="flex items-center justify-between border-t border-border pt-4 text-sm text-muted-foreground">
         <span>Sudah punya akun?</span>
         <Link
           href="/login"
@@ -307,7 +268,7 @@ export function RegisterForm() {
         >
           Masuk di sini
         </Link>
-      </CardFooter>
-    </Card>
+      </div>
+    </AuthSplitShell>
   );
 }

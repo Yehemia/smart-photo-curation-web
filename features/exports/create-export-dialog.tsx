@@ -26,17 +26,20 @@ interface CreateExportDialogProps {
   projects: Project[];
   defaultProjectId?: string;
   onCreated: (job: ExportJob) => void;
+  onSyncRequired?: () => void;
 }
 
 function CreateExportInner({
   projects,
   defaultProjectId,
   onCreated,
+  onSyncRequired,
   onClose,
 }: {
   projects: Project[];
   defaultProjectId?: string;
   onCreated: (job: ExportJob) => void;
+  onSyncRequired?: () => void;
   onClose: () => void;
 }) {
   const initialProjectId =
@@ -97,6 +100,12 @@ function CreateExportInner({
       onCreated(created);
       onClose();
     } catch (error) {
+      if (
+        error instanceof ApiClientError &&
+        (error.status === 409 || error.status === 503)
+      ) {
+        onSyncRequired?.();
+      }
       setServerError(
         error instanceof ApiClientError
           ? error.message
@@ -232,6 +241,7 @@ export function CreateExportDialog({
   projects,
   defaultProjectId,
   onCreated,
+  onSyncRequired,
 }: CreateExportDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -242,6 +252,7 @@ export function CreateExportDialog({
             projects={projects}
             defaultProjectId={defaultProjectId}
             onCreated={onCreated}
+            onSyncRequired={onSyncRequired}
             onClose={() => onOpenChange(false)}
           />
         ) : null}

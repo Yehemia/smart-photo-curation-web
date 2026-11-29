@@ -37,6 +37,16 @@ interface ExportsLoadState {
   errorMessage: string | null;
 }
 
+function getExportFailureMessage(job: ExportJob): string | null {
+  if (job.error_message && job.error_message.trim()) {
+    return job.error_message.trim();
+  }
+  if (job.status === "failed") {
+    return "Pembuatan arsip ZIP gagal. Silakan coba buat ulang.";
+  }
+  return null;
+}
+
 export function ExportsView() {
   const router = useRouter();
   const pathname = usePathname();
@@ -209,6 +219,9 @@ export function ExportsView() {
       anchor.click();
       document.body.removeChild(anchor);
     } catch (error) {
+      if (error instanceof ApiClientError && error.status === 409) {
+        void loadExports("refresh");
+      }
       setActionError(
         error instanceof ApiClientError
           ? error.message
@@ -230,6 +243,12 @@ export function ExportsView() {
         total: prev.total + 1,
       }));
     } catch (error) {
+      if (
+        error instanceof ApiClientError &&
+        (error.status === 409 || error.status === 503)
+      ) {
+        void loadExports("refresh");
+      }
       setActionError(
         error instanceof ApiClientError
           ? error.message
@@ -458,6 +477,7 @@ export function ExportsView() {
                   const dlInfo = downloadLinks[job.id];
                   const isDownloading = Boolean(downloadingIds[job.id]);
                   const isRetrying = Boolean(retryingIds[job.id]);
+                  const failureMessage = getExportFailureMessage(job);
 
                   return (
                     <tr key={job.id} className="align-top">
@@ -472,9 +492,13 @@ export function ExportsView() {
                           <span className="font-mono text-xs text-muted-foreground">
                             {job.id}
                           </span>
-                          {job.error_message ? (
-                            <span className="mt-1 text-xs text-status-reject">
-                              {job.error_message}
+                          {failureMessage ? (
+                            <span className="mt-1.5 inline-flex items-start gap-1.5 rounded-md border border-status-reject-border bg-status-reject-surface px-2.5 py-1.5 text-xs text-status-reject">
+                              <WarningCircle
+                                className="mt-0.5 size-3.5 shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span>{failureMessage}</span>
                             </span>
                           ) : null}
                         </div>
@@ -565,6 +589,7 @@ export function ExportsView() {
               const dlInfo = downloadLinks[job.id];
               const isDownloading = Boolean(downloadingIds[job.id]);
               const isRetrying = Boolean(retryingIds[job.id]);
+              const failureMessage = getExportFailureMessage(job);
 
               return (
                 <article
@@ -609,9 +634,13 @@ export function ExportsView() {
                     </div>
                   </dl>
 
-                  {job.error_message ? (
-                    <p className="text-xs text-status-reject">
-                      {job.error_message}
+                  {failureMessage ? (
+                    <p className="flex items-start gap-1.5 rounded-md border border-status-reject-border bg-status-reject-surface px-2.5 py-2 text-xs text-status-reject">
+                      <WarningCircle
+                        className="mt-0.5 size-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>{failureMessage}</span>
                     </p>
                   ) : null}
 
@@ -678,6 +707,7 @@ export function ExportsView() {
         projects={projects}
         defaultProjectId={filterProjectId || undefined}
         onCreated={handleCreated}
+        onSyncRequired={() => void loadExports("refresh")}
       />
     </section>
   );

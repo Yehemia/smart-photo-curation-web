@@ -10,18 +10,21 @@ export class ApiClientError extends Error {
   readonly status: number;
   readonly code: string;
   readonly details?: ApiErrorPayload;
+  readonly retryAfter?: number;
 
   constructor(
     message: string,
     status: number,
     code = "API_ERROR",
-    details?: ApiErrorPayload
+    details?: ApiErrorPayload,
+    retryAfter?: number
   ) {
     super(message);
     this.name = "ApiClientError";
     this.status = status;
     this.code = code;
     this.details = details;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -51,10 +54,28 @@ function buildUrl(
   return url.toString();
 }
 
+function parseRetryAfter(headerValue: string | null): number | undefined {
+  if (!headerValue) return undefined;
+  const seconds = Number.parseInt(headerValue, 10);
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : undefined;
+}
+
 function extractErrorMessage(
   payload: ApiErrorPayload | null,
-  status: number
+  status: number,
+  retryAfter?: number
 ): string {
+  if (status === 429) {
+    if (retryAfter) {
+      return `Terlalu banyak permintaan. Coba lagi dalam ${retryAfter} detik.`;
+    }
+    const detail = typeof payload?.detail === "string" ? payload.detail : "";
+    const secondsMatch = detail.match(/(\d+)\s*seconds?/i);
+    if (secondsMatch) {
+      return `Terlalu banyak permintaan. Coba lagi dalam ${secondsMatch[1]} detik.`;
+    }
+    return "Terlalu banyak permintaan. Silakan tunggu beberapa saat lalu coba lagi.";
+  }
   if (payload?.message) return payload.message;
   if (typeof payload?.detail === "string" && payload.detail.trim()) {
     return payload.detail;
@@ -70,6 +91,9 @@ function extractErrorMessage(
   }
   if (status === 404) {
     return "Data yang diminta tidak ditemukan.";
+  }
+  if (status === 503) {
+    return "Layanan pemrosesan latar belakang sedang tidak tersedia. Silakan coba lagi nanti.";
   }
   return `Permintaan ke server gagal dengan status ${status}.`;
 }
@@ -145,11 +169,13 @@ export async function apiRequest<T>(
       notifyUnauthorized();
     }
 
+    const retryAfter = parseRetryAfter(response.headers.get("retry-after"));
     throw new ApiClientError(
-      extractErrorMessage(errorPayload, response.status),
+      extractErrorMessage(errorPayload, response.status, retryAfter),
       response.status,
       errorPayload?.code || `HTTP_${response.status}`,
-      errorPayload || undefined
+      errorPayload || undefined,
+      retryAfter
     );
   }
 

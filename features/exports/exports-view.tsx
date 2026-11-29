@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -37,6 +37,8 @@ interface ExportsLoadState {
   errorMessage: string | null;
 }
 
+const MAX_AUTO_PREFETCH = 5;
+
 function isDownloadLinkFresh(info: ExportDownloadResponse | undefined): boolean {
   if (!info?.download_url || !info.expires_at) return false;
   const expiresAtMs = Date.parse(info.expires_at);
@@ -44,15 +46,20 @@ function isDownloadLinkFresh(info: ExportDownloadResponse | undefined): boolean 
 }
 
 function triggerFileDownload(url: string, fallbackFilename: string): void {
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = fallbackFilename;
-  anchor.style.display = "none";
-  document.body.appendChild(anchor);
-  anchor.click();
-  window.setTimeout(() => {
-    anchor.remove();
-  }, 0);
+  if (url.startsWith("data:")) {
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = fallbackFilename;
+    anchor.style.display = "none";
+    document.body.appendChild(anchor);
+    anchor.click();
+    window.setTimeout(() => {
+      anchor.remove();
+    }, 1000);
+    return;
+  }
+
+  window.location.assign(url);
 }
 
 function getExportFailureMessage(job: ExportJob): string | null {
@@ -86,8 +93,15 @@ export function ExportsView() {
   const [downloadLinks, setDownloadLinks] = useState<
     Record<string, ExportDownloadResponse>
   >({});
+  const [downloadedOnceIds, setDownloadedOnceIds] = useState<
+    Record<string, boolean>
+  >({});
   const [actionError, setActionError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const inFlightDownloadsRef = useRef<
+    Map<string, Promise<ExportDownloadResponse>>
+  >(new Map());
+  const autoPrefetchedIdsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     const controller = new AbortController();
@@ -217,28 +231,77 @@ export function ExportsView() {
     }
   }
 
+  const fetchDownloadUrl = useCallback(
+    (jobId: string): Promise<ExportDownloadResponse> => {
+      const existing = inFlightDownloadsRef.current.get(jobId);
+      if (existing) return existing;
+
+      const request = exportsService
+        .getExportDownloadUrl(jobId)
+        .then((response) => {
+          setDownloadLinks((prev) => ({ ...prev, [jobId]: response }));
+          return response;
+        })
+        .finally(() => {
+          inFlightDownloadsRef.current.delete(jobId);
+        });
+
+      inFlightDownloadsRef.current.set(jobId, request);
+      return request;
+    },
+    []
+  );
+
+  const prefetchDownloadUrl = useCallback(
+    (jobId: string) => {
+      if (isDownloadLinkFresh(downloadLinks[jobId])) return;
+      void fetchDownloadUrl(jobId).catch(() => {
+        // Silent prefetch failure; explicit user click will surface errors.
+      });
+    },
+    [downloadLinks, fetchDownloadUrl]
+  );
+
+  useEffect(() => {
+    if (state.status !== "ready") return;
+    const completedToWarm = state.items
+      .filter(
+        (item) =>
+          item.status === "completed" &&
+          !autoPrefetchedIdsRef.current.has(item.id)
+      )
+      .slice(0, MAX_AUTO_PREFETCH);
+
+    for (const job of completedToWarm) {
+      autoPrefetchedIdsRef.current.add(job.id);
+      void fetchDownloadUrl(job.id).catch(() => {
+        autoPrefetchedIdsRef.current.delete(job.id);
+      });
+    }
+  }, [fetchDownloadUrl, state.items, state.status]);
+
   async function handleDownload(job: ExportJob) {
     setActionError(null);
 
     const cached = downloadLinks[job.id];
     if (isDownloadLinkFresh(cached)) {
-      const fallbackName = cached.download_url.startsWith("data:")
-        ? `spca-export-${job.id}.txt`
-        : `spca-export-${job.id}.zip`;
-      triggerFileDownload(cached.download_url, fallbackName);
+      setDownloadedOnceIds((prev) => ({ ...prev, [job.id]: true }));
+      triggerFileDownload(
+        cached.download_url,
+        `spca-export-${job.id}.txt`
+      );
       return;
     }
 
     setDownloadingIds((prev) => ({ ...prev, [job.id]: true }));
 
     try {
-      const response = await exportsService.getExportDownloadUrl(job.id);
-      setDownloadLinks((prev) => ({ ...prev, [job.id]: response }));
-
-      const fallbackName = response.download_url.startsWith("data:")
-        ? `spca-export-${job.id}.txt`
-        : `spca-export-${job.id}.zip`;
-      triggerFileDownload(response.download_url, fallbackName);
+      const response = await fetchDownloadUrl(job.id);
+      setDownloadedOnceIds((prev) => ({ ...prev, [job.id]: true }));
+      triggerFileDownload(
+        response.download_url,
+        `spca-export-${job.id}.txt`
+      );
     } catch (error) {
       if (error instanceof ApiClientError && error.status === 409) {
         void loadExports("refresh");
@@ -496,6 +559,10 @@ export function ExportsView() {
                     projectNameById.get(job.project_id) ||
                     job.project_id;
                   const dlInfo = downloadLinks[job.id];
+                  const hasFreshLink = isDownloadLinkFresh(dlInfo);
+                  const isDataLink = Boolean(
+                    dlInfo?.download_url.startsWith("data:")
+                  );
                   const isDownloading = Boolean(downloadingIds[job.id]);
                   const isRetrying = Boolean(retryingIds[job.id]);
                   const failureMessage = getExportFailureMessage(job);
@@ -539,20 +606,57 @@ export function ExportsView() {
                       <td className="px-4 py-3.5 text-right">
                         <div className="flex flex-col items-end gap-1.5">
                           {job.status === "completed" ? (
-                            <Button
-                              type="button"
-                              variant="default"
-                              size="sm"
-                              disabled={isDownloading}
-                              onClick={() => void handleDownload(job)}
-                            >
-                              <DownloadSimple weight="bold" aria-hidden="true" />
-                              <span>
-                                {isDownloading
-                                  ? "Mengambil Link..."
-                                  : "Unduh ZIP"}
-                              </span>
-                            </Button>
+                            hasFreshLink && dlInfo ? (
+                              <Button asChild variant="default" size="sm">
+                                <a
+                                  href={dlInfo.download_url}
+                                  download={
+                                    isDataLink
+                                      ? `spca-export-${job.id}.txt`
+                                      : undefined
+                                  }
+                                  onClick={(event) => {
+                                    if (!isDownloadLinkFresh(dlInfo)) {
+                                      event.preventDefault();
+                                      void handleDownload(job);
+                                      return;
+                                    }
+                                    setDownloadedOnceIds((prev) => ({
+                                      ...prev,
+                                      [job.id]: true,
+                                    }));
+                                  }}
+                                >
+                                  <DownloadSimple
+                                    weight="bold"
+                                    aria-hidden="true"
+                                  />
+                                  <span>Unduh ZIP</span>
+                                </a>
+                              </Button>
+                            ) : (
+                              <Button
+                                type="button"
+                                variant="default"
+                                size="sm"
+                                disabled={isDownloading}
+                                onPointerEnter={() =>
+                                  prefetchDownloadUrl(job.id)
+                                }
+                                onFocus={() => prefetchDownloadUrl(job.id)}
+                                onClick={() => void handleDownload(job)}
+                              >
+                                <DownloadSimple
+                                  weight="bold"
+                                  aria-hidden="true"
+                                />
+                                <span>
+                                  {isDownloading
+                                    ? "Mengambil Link..."
+                                    : "Unduh ZIP"}
+                                </span>
+                              </Button>
+                            )
                           ) : job.status === "failed" ? (
                             <Button
                               type="button"
@@ -572,13 +676,13 @@ export function ExportsView() {
                             </span>
                           )}
 
-                          {dlInfo ? (
+                          {dlInfo && downloadedOnceIds[job.id] ? (
                             <a
                               href={dlInfo.download_url}
                               download={
-                                dlInfo.download_url.startsWith("data:")
+                                isDataLink
                                   ? `spca-export-${job.id}.txt`
-                                  : `spca-export-${job.id}.zip`
+                                  : undefined
                               }
                               className="font-mono text-xs text-accent underline underline-offset-4 hover:text-foreground"
                             >
@@ -602,6 +706,10 @@ export function ExportsView() {
                 projectNameById.get(job.project_id) ||
                 job.project_id;
               const dlInfo = downloadLinks[job.id];
+              const hasFreshLink = isDownloadLinkFresh(dlInfo);
+              const isDataLink = Boolean(
+                dlInfo?.download_url.startsWith("data:")
+              );
               const isDownloading = Boolean(downloadingIds[job.id]);
               const isRetrying = Boolean(retryingIds[job.id]);
               const failureMessage = getExportFailureMessage(job);
@@ -660,18 +768,50 @@ export function ExportsView() {
                   ) : null}
 
                   {job.status === "completed" ? (
-                    <Button
-                      type="button"
-                      variant="default"
-                      disabled={isDownloading}
-                      onClick={() => void handleDownload(job)}
-                      className="min-h-11 w-full"
-                    >
-                      <DownloadSimple weight="bold" aria-hidden="true" />
-                      <span>
-                        {isDownloading ? "Mengambil Link..." : "Unduh ZIP"}
-                      </span>
-                    </Button>
+                    hasFreshLink && dlInfo ? (
+                      <Button
+                        asChild
+                        variant="default"
+                        className="min-h-11 w-full"
+                      >
+                        <a
+                          href={dlInfo.download_url}
+                          download={
+                            isDataLink ? `spca-export-${job.id}.txt` : undefined
+                          }
+                          onClick={(event) => {
+                            if (!isDownloadLinkFresh(dlInfo)) {
+                              event.preventDefault();
+                              void handleDownload(job);
+                              return;
+                            }
+                            setDownloadedOnceIds((prev) => ({
+                              ...prev,
+                              [job.id]: true,
+                            }));
+                          }}
+                        >
+                          <DownloadSimple weight="bold" aria-hidden="true" />
+                          <span>Unduh ZIP</span>
+                        </a>
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="default"
+                        disabled={isDownloading}
+                        onPointerEnter={() => prefetchDownloadUrl(job.id)}
+                        onFocus={() => prefetchDownloadUrl(job.id)}
+                        onTouchStart={() => prefetchDownloadUrl(job.id)}
+                        onClick={() => void handleDownload(job)}
+                        className="min-h-11 w-full"
+                      >
+                        <DownloadSimple weight="bold" aria-hidden="true" />
+                        <span>
+                          {isDownloading ? "Mengambil Link..." : "Unduh ZIP"}
+                        </span>
+                      </Button>
+                    )
                   ) : job.status === "failed" ? (
                     <Button
                       type="button"
@@ -689,13 +829,11 @@ export function ExportsView() {
                     </span>
                   )}
 
-                  {dlInfo ? (
+                  {dlInfo && downloadedOnceIds[job.id] ? (
                     <a
                       href={dlInfo.download_url}
                       download={
-                        dlInfo.download_url.startsWith("data:")
-                          ? `spca-export-${job.id}.txt`
-                          : `spca-export-${job.id}.zip`
+                        isDataLink ? `spca-export-${job.id}.txt` : undefined
                       }
                       className="font-mono text-xs text-accent underline underline-offset-4 hover:text-foreground"
                     >

@@ -1,15 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  Keyboard,
   Palette,
   SignOut,
   UserCircle,
-  WifiHigh,
 } from "@phosphor-icons/react";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -20,8 +18,15 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/features/auth/auth-provider";
-import { env } from "@/lib/env";
 import { formatDateTime } from "@/utils/format";
+
+const CURATION_SHORTCUTS = [
+  { keyLabel: "K", description: "Tandai foto sebagai Keep" },
+  { keyLabel: "R", description: "Tandai foto sebagai Reject" },
+  { keyLabel: "P", description: "Kembalikan status ke Pending" },
+  { keyLabel: "B", description: "Tampilkan atau sembunyikan bounding box wajah" },
+  { keyLabel: "← / →", description: "Pindah ke foto sebelumnya atau berikutnya" },
+] as const;
 
 export function AccountSettingsView() {
   const router = useRouter();
@@ -39,8 +44,8 @@ export function AccountSettingsView() {
           Settings
         </h1>
         <p className="max-w-[65ch] text-sm text-muted-foreground">
-          Informasi akun aktif, preferensi tema tampilan ruang kurasi, dan
-          pengelolaan sesi login.
+          Informasi akun aktif, preferensi tema ruang kurasi, dan pengelolaan
+          sesi login.
         </p>
       </div>
 
@@ -54,8 +59,7 @@ export function AccountSettingsView() {
               </CardTitle>
             </div>
             <CardDescription>
-              Data sesi aktif yang terverifikasi. Pengaturan lanjutan seperti
-              ubah password dijadwalkan untuk rilis pasca-MVP.
+              Detail akun yang sedang masuk pada workspace SPCA ini.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
@@ -76,33 +80,17 @@ export function AccountSettingsView() {
               </div>
             </dl>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-muted px-3 py-2.5">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <WifiHigh className="size-4" weight="bold" aria-hidden="true" />
-                <span>Sumber Data Aktif</span>
-              </div>
-              {env.isDemoMode ? (
-                <Badge variant="pending" className="font-mono text-xs">
-                  Mode Simulasi Lokal
-                </Badge>
-              ) : (
-                <Badge variant="keep" className="font-mono text-xs">
-                  FastAPI ({env.apiBaseUrl})
-                </Badge>
-              )}
-            </div>
-
             <Separator />
 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="max-w-[45ch] text-xs text-muted-foreground">
-                Keluar akan menghapus token JWT dari browser ini dan mengarahkan
-                kembali ke halaman login.
+                Keluar akan mengakhiri sesi akun Anda pada browser ini dan
+                mengarahkan kembali ke halaman login.
               </p>
               <Button
                 variant="destructive"
                 onClick={handleLogout}
-                className="w-full sm:w-auto"
+                className="min-h-11 w-full sm:min-h-10 sm:w-auto"
               >
                 <SignOut weight="bold" aria-hidden="true" />
                 <span>Logout dari Workspace</span>
@@ -124,24 +112,46 @@ export function AccountSettingsView() {
               memengaruhi penilaian warna maupun ekspresi foto.
             </CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col gap-4">
+          <CardContent className="flex flex-col gap-3">
             <ThemeToggle />
-            <p className="text-xs text-muted-foreground">
-              Pilihan tema tersimpan otomatis di browser dan disinkronkan
-              antar-tab tanpa kedipan layar saat muat ulang.
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Pilihan tema tersimpan otomatis di browser ini dan disinkronkan
+              antar-tab.
             </p>
-            <Separator />
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs text-muted-foreground">
-                Ingin meninjau token warna dan komponen?
-              </span>
-              <Link
-                href="/design-system"
-                className="text-xs font-medium text-accent underline-offset-4 hover:underline"
-              >
-                Buka Design System
-              </Link>
+          </CardContent>
+        </Card>
+
+        <Card className="min-w-0 md:col-span-12">
+          <CardHeader>
+            <div className="flex items-center gap-2 text-accent">
+              <Keyboard className="size-5" weight="bold" aria-hidden="true" />
+              <CardTitle>
+                <h2>Pintasan Keyboard Kurasi</h2>
+              </CardTitle>
             </div>
+            <CardDescription>
+              Gunakan pintasan berikut saat meninjau foto di halaman Photo
+              Detail agar proses seleksi lebih cepat.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <dl className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {CURATION_SHORTCUTS.map(({ keyLabel, description }) => (
+                <div
+                  key={keyLabel}
+                  className="flex items-center justify-between gap-3 rounded-md border border-border bg-muted px-3 py-2.5"
+                >
+                  <dd className="text-xs text-muted-foreground">
+                    {description}
+                  </dd>
+                  <dt className="shrink-0">
+                    <kbd className="inline-flex min-w-7 items-center justify-center rounded-sm border border-border bg-card px-2 py-0.5 font-mono text-xs font-semibold text-foreground">
+                      {keyLabel}
+                    </kbd>
+                  </dt>
+                </div>
+              ))}
+            </dl>
           </CardContent>
         </Card>
       </div>

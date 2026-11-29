@@ -151,7 +151,12 @@ export function LandingNavbar() {
                 <span>Menu</span>
               </Button>
             </DialogTrigger>
-            <DialogContent className="top-[max(0.75rem,env(safe-area-inset-top,0px))] right-3 left-3 max-h-[calc(100dvh-1.5rem)] w-auto max-w-none translate-x-0 translate-y-0 overflow-y-auto overscroll-contain rounded-xl p-5 sm:top-4 sm:right-4 sm:left-auto sm:w-80">
+            <DialogContent
+              data-side="top"
+              transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+              exitTransition={{ duration: 0.18, ease: [0.32, 0, 0.67, 0] }}
+              className="top-[max(0.75rem,env(safe-area-inset-top,0px))] right-3 left-3 max-h-[calc(100dvh-1.5rem)] w-auto max-w-none translate-x-0 translate-y-0 overflow-y-auto overscroll-contain rounded-xl p-5 sm:top-4 sm:right-4 sm:left-auto sm:w-80"
+            >
               <DialogHeader className="pr-10 text-left">
                 <DialogTitle className="font-display text-base font-semibold">
                   Navigasi SPCA

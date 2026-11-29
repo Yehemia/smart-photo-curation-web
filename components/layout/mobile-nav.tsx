@@ -5,21 +5,24 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { List, SignOut } from "@phosphor-icons/react";
 import { cn } from "cn";
+import { motion } from "motion/react";
 import { APP_NAV_ITEMS, isNavItemActive } from "@/components/layout/nav-items";
 import { BrandWordmark } from "@/components/shared/brand-wordmark";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
 import { useAuth } from "@/features/auth/auth-provider";
 import { env } from "@/lib/env";
+
+const ITEM_EASE = [0.22, 1, 0.36, 1] as const;
 
 export function MobileNav() {
   const [open, setOpen] = useState(false);
@@ -34,8 +37,8 @@ export function MobileNav() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
+    <Drawer open={open} onOpenChange={setOpen} direction="left">
+      <DrawerTrigger asChild>
         <Button
           variant="outline"
           size="sm"
@@ -45,23 +48,37 @@ export function MobileNav() {
           <List className="size-4" weight="bold" aria-hidden="true" />
           <span>Menu</span>
         </Button>
-      </DialogTrigger>
-      <DialogContent className="top-0 left-0 flex h-dvh max-w-xs translate-x-0 translate-y-0 flex-col justify-between overflow-y-auto overscroll-contain rounded-none rounded-r-xl border-y-0 border-l-0 border-sidebar-border bg-sidebar p-4 text-sidebar-foreground sm:max-w-xs">
+      </DrawerTrigger>
+
+      <DrawerContent
+        closeLabel="Tutup sidebar navigasi"
+        closeButtonClassName="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+        className="justify-between overflow-y-auto overscroll-contain rounded-r-xl border-sidebar-border bg-sidebar pt-[max(1rem,env(safe-area-inset-top,0px))] pr-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))] text-sidebar-foreground"
+      >
         <div className="flex flex-col gap-5">
-          <DialogHeader className="border-b border-sidebar-border pb-4 text-left">
-            <DialogTitle className="sr-only">Menu Workspace SPCA</DialogTitle>
-            <DialogDescription className="sr-only">
+          <DrawerHeader className="border-b border-sidebar-border pr-12 pb-4 text-left">
+            <DrawerTitle className="sr-only">Menu Workspace SPCA</DrawerTitle>
+            <DrawerDescription className="sr-only">
               Pilih halaman utama aplikasi Smart Photo Curation Assistant.
-            </DialogDescription>
+            </DrawerDescription>
             <BrandWordmark subtitle="Curation Workspace" />
-          </DialogHeader>
+          </DrawerHeader>
 
           <nav aria-label="Utama mobile">
             <ul className="flex flex-col gap-1">
-              {APP_NAV_ITEMS.map(({ href, label, Icon }) => {
+              {APP_NAV_ITEMS.map(({ href, label, Icon }, index) => {
                 const active = isNavItemActive(pathname, href);
                 return (
-                  <li key={href}>
+                  <motion.li
+                    key={href}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{
+                      duration: 0.24,
+                      delay: 0.05 + index * 0.03,
+                      ease: ITEM_EASE,
+                    }}
+                  >
                     <Link
                       href={href}
                       onClick={() => setOpen(false)}
@@ -80,14 +97,19 @@ export function MobileNav() {
                       />
                       <span>{label}</span>
                     </Link>
-                  </li>
+                  </motion.li>
                 );
               })}
             </ul>
           </nav>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-sidebar-border pt-4">
+        <motion.div
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.26, delay: 0.14, ease: ITEM_EASE }}
+          className="flex flex-col gap-3 border-t border-sidebar-border pt-4"
+        >
           <div className="flex items-center justify-between gap-2 px-1 sm:hidden">
             <span className="text-xs opacity-80">Tema Tampilan</span>
             <ThemeToggle />
@@ -110,13 +132,13 @@ export function MobileNav() {
           <Button
             variant="outline"
             onClick={handleLogout}
-            className="w-full justify-start border-sidebar-border bg-transparent text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            className="min-h-11 w-full justify-start border-sidebar-border bg-transparent text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
           >
             <SignOut className="size-4" weight="bold" aria-hidden="true" />
             <span>Logout</span>
           </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+        </motion.div>
+      </DrawerContent>
+    </Drawer>
   );
 }

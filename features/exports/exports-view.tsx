@@ -37,6 +37,24 @@ interface ExportsLoadState {
   errorMessage: string | null;
 }
 
+function isDownloadLinkFresh(info: ExportDownloadResponse | undefined): boolean {
+  if (!info?.download_url || !info.expires_at) return false;
+  const expiresAtMs = Date.parse(info.expires_at);
+  return Number.isFinite(expiresAtMs) && expiresAtMs > Date.now() + 15_000;
+}
+
+function triggerFileDownload(url: string, fallbackFilename: string): void {
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = fallbackFilename;
+  anchor.style.display = "none";
+  document.body.appendChild(anchor);
+  anchor.click();
+  window.setTimeout(() => {
+    anchor.remove();
+  }, 0);
+}
+
 function getExportFailureMessage(job: ExportJob): string | null {
   if (job.error_message && job.error_message.trim()) {
     return job.error_message.trim();
@@ -201,23 +219,26 @@ export function ExportsView() {
 
   async function handleDownload(job: ExportJob) {
     setActionError(null);
+
+    const cached = downloadLinks[job.id];
+    if (isDownloadLinkFresh(cached)) {
+      const fallbackName = cached.download_url.startsWith("data:")
+        ? `spca-export-${job.id}.txt`
+        : `spca-export-${job.id}.zip`;
+      triggerFileDownload(cached.download_url, fallbackName);
+      return;
+    }
+
     setDownloadingIds((prev) => ({ ...prev, [job.id]: true }));
 
     try {
       const response = await exportsService.getExportDownloadUrl(job.id);
       setDownloadLinks((prev) => ({ ...prev, [job.id]: response }));
 
-      const anchor = document.createElement("a");
-      anchor.href = response.download_url;
-      if (response.download_url.startsWith("data:")) {
-        anchor.download = `spca-export-${job.id}.txt`;
-      } else {
-        anchor.target = "_blank";
-        anchor.rel = "noopener noreferrer";
-      }
-      document.body.appendChild(anchor);
-      anchor.click();
-      document.body.removeChild(anchor);
+      const fallbackName = response.download_url.startsWith("data:")
+        ? `spca-export-${job.id}.txt`
+        : `spca-export-${job.id}.zip`;
+      triggerFileDownload(response.download_url, fallbackName);
     } catch (error) {
       if (error instanceof ApiClientError && error.status === 409) {
         void loadExports("refresh");
@@ -554,16 +575,10 @@ export function ExportsView() {
                           {dlInfo ? (
                             <a
                               href={dlInfo.download_url}
-                              target={
-                                dlInfo.download_url.startsWith("data:")
-                                  ? undefined
-                                  : "_blank"
-                              }
-                              rel="noopener noreferrer"
                               download={
                                 dlInfo.download_url.startsWith("data:")
                                   ? `spca-export-${job.id}.txt`
-                                  : undefined
+                                  : `spca-export-${job.id}.zip`
                               }
                               className="font-mono text-xs text-accent underline underline-offset-4 hover:text-foreground"
                             >
@@ -677,16 +692,10 @@ export function ExportsView() {
                   {dlInfo ? (
                     <a
                       href={dlInfo.download_url}
-                      target={
-                        dlInfo.download_url.startsWith("data:")
-                          ? undefined
-                          : "_blank"
-                      }
-                      rel="noopener noreferrer"
                       download={
                         dlInfo.download_url.startsWith("data:")
                           ? `spca-export-${job.id}.txt`
-                          : undefined
+                          : `spca-export-${job.id}.zip`
                       }
                       className="font-mono text-xs text-accent underline underline-offset-4 hover:text-foreground"
                     >

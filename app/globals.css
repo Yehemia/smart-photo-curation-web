@@ -277,6 +277,7 @@
   html {
     font-family: var(--font-sans);
     accent-color: var(--primary);
+    scroll-padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
     scrollbar-width: none;
   }
 
@@ -435,7 +436,7 @@
     .spca-scroll-reveal {
       animation: spca-reveal-entry auto linear backwards;
       animation-timeline: view();
-      animation-range: entry 0% entry 65%;
+      animation-range: entry 0% entry 35%;
     }
   }
 }

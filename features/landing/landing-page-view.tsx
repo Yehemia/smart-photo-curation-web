@@ -48,7 +48,7 @@ export function LandingPageView() {
   const { status } = useAuth();
   const isAuthenticated = status === "authenticated";
   const ctaHref = isAuthenticated ? "/dashboard" : "/login";
-  const ctaLabel = isAuthenticated ? "Buka Workspace" : "Get Started";
+  const ctaLabel = isAuthenticated ? "Buka Workspace" : "Mulai Kurasi Foto";
 
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
@@ -58,35 +58,35 @@ export function LandingPageView() {
         <section
           id="showcase"
           aria-labelledby="hero-heading"
-          className="relative overflow-x-clip py-8 sm:py-14 lg:py-20"
+          className="relative scroll-mt-16 overflow-x-clip pt-5 pb-10 sm:scroll-mt-20 sm:py-14 lg:py-20"
         >
-          <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-7 px-4 sm:gap-10 sm:px-6 lg:grid-cols-12 lg:px-8">
+          <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-6 px-4 sm:gap-10 sm:px-6 lg:grid-cols-12 lg:px-8">
             <motion.div
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="flex flex-col items-start gap-5 lg:col-span-5"
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col items-start gap-4 sm:gap-5 lg:col-span-5"
             >
               <h1
                 id="hero-heading"
-                className="font-display text-[clamp(2rem,1.45rem+2vw,3rem)] font-semibold leading-[1.12] tracking-tight text-foreground"
+                className="font-display text-[clamp(1.75rem,1.25rem+2.2vw,3rem)] font-semibold leading-[1.14] tracking-tight text-foreground"
               >
                 Platform Kurasi Foto Studio Berbasis Ekspresi Wajah
               </h1>
 
-              <p className="max-w-[54ch] text-base leading-relaxed text-muted-foreground">
+              <p className="max-w-[54ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
                 SPCA membantu fotografer memeriksa ekspresi tiap wajah di foto
                 acara, menandai seleksi Keep atau Reject lebih cepat, dan
                 mengekspor arsip ZIP resolusi asli tanpa repot.
               </p>
 
-              <div className="pt-1">
+              <div className="flex w-full flex-col gap-2.5 pt-1 sm:w-auto sm:flex-row sm:items-center">
                 <Button
                   asChild
                   variant="highlight"
                   shape="pill"
                   size="lg"
-                  className="min-h-12 px-7 text-sm font-semibold"
+                  className="min-h-12 w-full px-7 text-sm font-semibold sm:w-auto"
                 >
                   <Link href={ctaHref}>
                     <span>{ctaLabel}</span>
@@ -98,18 +98,14 @@ export function LandingPageView() {
                   </Link>
                 </Button>
               </div>
-
-              <p className="font-mono text-xs text-muted-foreground">
-                Coba interaksikan kotak wajah & tombol Keep/Reject di pratinjau.
-              </p>
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
-                duration: 0.55,
-                delay: 0.08,
+                duration: 0.48,
+                delay: 0.06,
                 ease: [0.22, 1, 0.36, 1],
               }}
               className="lg:col-span-7"
@@ -124,16 +120,16 @@ export function LandingPageView() {
         <section
           id="capabilities"
           aria-labelledby="capabilities-heading"
-          className="border-t border-border py-12 sm:py-16 lg:py-24"
+          className="scroll-mt-16 border-t border-border py-10 sm:scroll-mt-20 sm:py-16 lg:py-24"
         >
-          <div className="mx-auto flex w-full max-w-6xl flex-col gap-7 px-4 sm:gap-10 sm:px-6 lg:px-8">
-            <div className="spca-scroll-reveal flex max-w-2xl flex-col gap-2">
-              <span className="font-mono text-xs font-medium tracking-wider text-accent uppercase">
-                Kapabilitas Inti
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 sm:gap-9 sm:px-6 lg:px-8">
+            <div className="flex max-w-2xl flex-col gap-2">
+              <span className="text-xs font-medium text-accent">
+                Kapabilitas inti
               </span>
               <h2
                 id="capabilities-heading"
-                className="font-display text-[clamp(1.5rem,1.2rem+1.2vw,2.125rem)] font-semibold tracking-tight text-foreground"
+                className="font-display text-[clamp(1.375rem,1.15rem+1.1vw,2.125rem)] font-semibold tracking-tight text-foreground"
               >
                 Alat seleksi terukur tanpa fitur edit berlebihan
               </h2>
@@ -143,30 +139,34 @@ export function LandingPageView() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {CAPABILITIES.map(({ Icon, title, description }) => (
-                <article
-                  key={title}
-                  className="spca-scroll-reveal flex flex-col gap-3 rounded-xl border border-border bg-card p-5 transition-transform duration-150 hover:-translate-y-0.5"
-                >
-                  <div className="inline-flex size-10 items-center justify-center rounded-lg border border-border bg-muted text-accent">
-                    <Icon className="size-5" weight="bold" aria-hidden="true" />
-                  </div>
-                  <h3 className="font-display text-base font-semibold text-card-foreground">
-                    {title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    {description}
-                  </p>
-                </article>
-              ))}
+            <div className="overflow-hidden rounded-xl border border-border bg-card">
+              <div className="grid grid-cols-1 divide-y divide-border sm:grid-cols-2 sm:divide-y-0 sm:[&>article]:border-border sm:[&>article:nth-child(-n+2)]:border-b sm:[&>article:nth-child(odd)]:border-r">
+                {CAPABILITIES.map(({ Icon, title, description }) => (
+                  <article
+                    key={title}
+                    className="flex items-start gap-3.5 p-4 transition-colors hover:bg-muted/35 sm:flex-col sm:gap-3 sm:p-6"
+                  >
+                    <div className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-accent sm:size-10">
+                      <Icon className="size-4.5 sm:size-5" weight="bold" aria-hidden="true" />
+                    </div>
+                    <div className="flex min-w-0 flex-col gap-1 sm:gap-1.5">
+                      <h3 className="font-display text-[15px] font-semibold leading-snug text-card-foreground sm:text-base">
+                        {title}
+                      </h3>
+                      <p className="text-sm leading-relaxed text-muted-foreground">
+                        {description}
+                      </p>
+                    </div>
+                  </article>
+                ))}
+              </div>
             </div>
 
-            <div className="spca-scroll-reveal flex flex-col gap-3 rounded-xl border border-border bg-muted/60 p-5 sm:flex-row sm:items-start sm:gap-4">
-              <div className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-accent">
-                <ShieldCheck className="size-5" weight="bold" aria-hidden="true" />
+            <div className="flex items-start gap-3.5 rounded-xl border border-border border-l-2 border-l-accent bg-muted/70 p-4 sm:gap-4 sm:p-5">
+              <div className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-accent sm:size-10">
+                <ShieldCheck className="size-4.5 sm:size-5" weight="bold" aria-hidden="true" />
               </div>
-              <div className="flex flex-col gap-1">
+              <div className="flex min-w-0 flex-col gap-1">
                 <h3 className="font-display text-sm font-semibold text-foreground">
                   Batasan Transparan Model AI SPCA
                 </h3>
@@ -183,44 +183,76 @@ export function LandingPageView() {
 
         <section
           aria-labelledby="closing-cta-heading"
-          className="border-t border-border bg-card py-12 sm:py-16 lg:py-20"
+          className="border-t border-border bg-muted/20 py-10 sm:py-16 lg:py-20"
         >
-          <div className="spca-scroll-reveal mx-auto flex w-full max-w-4xl flex-col items-center gap-5 px-4 text-center sm:px-6">
-            <h2
-              id="closing-cta-heading"
-              className="font-display text-[clamp(1.5rem,1.2rem+1.2vw,2.25rem)] font-semibold tracking-tight text-card-foreground"
-            >
-              Siap menyeleksi koleksi foto pemotretan berikutnya?
-            </h2>
-            <p className="max-w-[52ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Masuk ke workspace untuk membuat project baru, unggah batch foto,
-              dan tinjau prediksi ekspresi secara interaktif.
-            </p>
-            <div className="pt-1">
-              <Button
-                asChild
-                variant="highlight"
-                shape="pill"
-                size="lg"
-                className="min-h-12 px-7 text-sm font-semibold"
-              >
-                <Link href={ctaHref}>
-                  <span>{ctaLabel}</span>
-                  <ArrowRight
-                    className="transition-transform duration-200 group-hover/button:translate-x-0.5"
-                    weight="bold"
-                    aria-hidden="true"
-                  />
-                </Link>
-              </Button>
+          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="relative overflow-hidden rounded-xl border border-border bg-card p-6 sm:p-10 lg:p-12">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-3 left-3 size-3.5 border-t-2 border-l-2 border-accent/65"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-3 right-3 size-3.5 border-t-2 border-r-2 border-accent/65"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-3 left-3 size-3.5 border-b-2 border-l-2 border-accent/65"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3 bottom-3 size-3.5 border-r-2 border-b-2 border-accent/65"
+              />
+
+              <div className="mx-auto flex max-w-2xl flex-col items-start gap-4 text-left md:items-center md:text-center">
+                <h2
+                  id="closing-cta-heading"
+                  className="font-display text-[clamp(1.375rem,1.15rem+1.1vw,2.25rem)] font-semibold leading-tight tracking-tight text-card-foreground"
+                >
+                  Siap menyeleksi koleksi foto pemotretan berikutnya?
+                </h2>
+                <p className="max-w-[52ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  Masuk ke workspace untuk membuat project baru, unggah batch
+                  foto, dan tinjau prediksi ekspresi secara interaktif.
+                </p>
+                <div className="flex w-full flex-col gap-2.5 pt-2 sm:w-auto sm:flex-row sm:items-center">
+                  <Button
+                    asChild
+                    variant="highlight"
+                    shape="pill"
+                    size="lg"
+                    className="min-h-12 w-full px-7 text-sm font-semibold sm:w-auto"
+                  >
+                    <Link href={ctaHref}>
+                      <span>{ctaLabel}</span>
+                      <ArrowRight
+                        className="transition-transform duration-200 group-hover/button:translate-x-0.5"
+                        weight="bold"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </Button>
+                  {!isAuthenticated ? (
+                    <Button
+                      asChild
+                      variant="outline"
+                      shape="pill"
+                      size="lg"
+                      className="min-h-12 w-full px-6 text-sm sm:w-auto"
+                    >
+                      <Link href="/register">Daftar Akun Baru</Link>
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
             </div>
           </div>
         </section>
       </main>
 
       <footer className="border-t border-border bg-muted/40">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-7 px-4 py-8 sm:gap-8 sm:px-6 sm:py-10 lg:px-8">
-          <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pt-8 pb-[max(1.75rem,env(safe-area-inset-bottom,0px))] sm:gap-8 sm:px-6 sm:py-10 lg:px-8">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
             <div className="flex flex-col gap-2.5 sm:col-span-2 lg:col-span-6">
               <Link href="/" className="w-fit rounded-md p-0.5">
                 <BrandWordmark subtitle="Curation Workspace" />
@@ -232,53 +264,49 @@ export function LandingPageView() {
             </div>
 
             <div className="grid grid-cols-2 gap-6 sm:col-span-2 sm:grid-cols-2 lg:col-span-6">
-              <div className="flex flex-col gap-2">
-                <h2 className="font-mono text-[11px] font-semibold tracking-wider text-accent uppercase">
-                  Navigasi
-                </h2>
+              <div className="flex flex-col gap-1.5">
+                <h2 className="text-xs font-semibold text-accent">Navigasi</h2>
                 <nav
                   aria-label="Navigasi bagian landing page"
-                  className="flex flex-col gap-0.5 text-sm text-muted-foreground"
+                  className="flex flex-col text-sm text-muted-foreground"
                 >
                   <a
                     href="#showcase"
-                    className="inline-flex min-h-10 items-center transition-colors hover:text-foreground sm:min-h-8"
+                    className="inline-flex min-h-11 items-center transition-colors hover:text-foreground sm:min-h-8"
                   >
                     Preview
                   </a>
                   <a
                     href="#workflow"
-                    className="inline-flex min-h-10 items-center transition-colors hover:text-foreground sm:min-h-8"
+                    className="inline-flex min-h-11 items-center transition-colors hover:text-foreground sm:min-h-8"
                   >
                     Alur Kerja
                   </a>
                   <a
                     href="#capabilities"
-                    className="inline-flex min-h-10 items-center transition-colors hover:text-foreground sm:min-h-8"
+                    className="inline-flex min-h-11 items-center transition-colors hover:text-foreground sm:min-h-8"
                   >
                     Kapabilitas
                   </a>
                 </nav>
               </div>
 
-              <div className="flex flex-col gap-2">
-                <h2 className="font-mono text-[11px] font-semibold tracking-wider text-accent uppercase">
-                  Akses
-                </h2>
+              <div className="flex flex-col gap-1.5">
+                <h2 className="text-xs font-semibold text-accent">Akses</h2>
                 <nav
                   aria-label="Navigasi akun SPCA"
-                  className="flex flex-col gap-0.5 text-sm text-muted-foreground"
+                  className="flex flex-col text-sm text-muted-foreground"
                 >
                   <Link
                     href={ctaHref}
-                    className="inline-flex min-h-10 items-center font-medium text-foreground transition-colors hover:text-accent sm:min-h-8"
+                    className="inline-flex min-h-11 items-center font-medium text-foreground transition-colors hover:text-accent sm:min-h-8"
                   >
                     {isAuthenticated ? "Buka Workspace" : "Sign In"}
                   </Link>
                   {!isAuthenticated ? (
                     <Link
                       href="/register"
-                      className="inline-flex min-h-10 items-center transition-colors hover:text-foreground sm:min-h-8"
+                      className="inline-flex min-h-11 items-center transition-colors hover:text-foreground sm:min-h-8"
                     >
                       Daftar Akun
                     </Link>
@@ -288,7 +316,7 @@ export function LandingPageView() {
             </div>
           </div>
 
-          <div className="flex flex-col items-center justify-between gap-2 border-t border-border/70 pt-5 text-center text-xs text-muted-foreground sm:flex-row sm:text-left">
+          <div className="flex flex-col items-start justify-between gap-1.5 border-t border-border/70 pt-5 text-left text-xs text-muted-foreground sm:flex-row sm:items-center">
             <span>© 2026 Smart Photo Curation Assistant (SPCA)</span>
             <span className="font-mono text-[11px]">
               Kurasi Ekspresi Wajah · Ekspor ZIP Resolusi Asli

@@ -2,7 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, List, SignIn } from "@phosphor-icons/react";
+import {
+  Aperture,
+  ArrowRight,
+  List,
+  ListNumbers,
+  SignIn,
+  SlidersHorizontal,
+} from "@phosphor-icons/react";
 import { BrandWordmark } from "@/components/shared/brand-wordmark";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -17,9 +24,24 @@ import {
 import { useAuth } from "@/features/auth/auth-provider";
 
 const NAV_LINKS = [
-  { href: "#showcase", label: "Preview" },
-  { href: "#workflow", label: "Alur Kerja" },
-  { href: "#capabilities", label: "Kapabilitas" },
+  {
+    href: "#showcase",
+    label: "Preview",
+    hint: "Pratinjau deteksi wajah interaktif",
+    Icon: Aperture,
+  },
+  {
+    href: "#workflow",
+    label: "Alur Kerja",
+    hint: "4 tahap dari unggah hingga ZIP",
+    Icon: ListNumbers,
+  },
+  {
+    href: "#capabilities",
+    label: "Kapabilitas",
+    hint: "Filter, shortcut, dan batas AI",
+    Icon: SlidersHorizontal,
+  },
 ] as const;
 
 export function LandingNavbar() {
@@ -61,8 +83,8 @@ export function LandingNavbar() {
   const navAuthVariant = isAuthenticated ? "default" : "outline";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-xs">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6 sm:py-3 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur-xs">
+      <div className="mx-auto flex min-h-14 w-full max-w-6xl items-center justify-between gap-2 px-4 py-1.5 sm:min-h-16 sm:gap-3 sm:px-6 sm:py-2.5 lg:px-8">
         <div className="flex min-w-0 items-center gap-4 lg:gap-7">
           <Link href="/" className="shrink-0 rounded-md p-0.5">
             <BrandWordmark
@@ -79,7 +101,7 @@ export function LandingNavbar() {
               <a
                 key={item.href}
                 href={item.href}
-                className="rounded-full px-2.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground lg:px-3.5"
+                className="rounded-md px-2.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground lg:px-3.5"
               >
                 {item.label}
               </a>
@@ -87,10 +109,8 @@ export function LandingNavbar() {
           </nav>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-          <div className="hidden md:block">
-            <ThemeToggle />
-          </div>
+        <div className="flex shrink-0 items-center gap-2.5">
+          <ThemeToggle />
 
           <Button
             asChild
@@ -123,46 +143,48 @@ export function LandingNavbar() {
               <Button
                 type="button"
                 variant="outline"
-                shape="pill"
                 size="sm"
                 aria-label="Buka menu navigasi"
-                className="relative h-9 min-h-9 gap-1.5 px-3.5 text-xs after:absolute after:-inset-y-1 after:inset-x-0 after:content-[''] md:hidden"
+                className="min-h-11 gap-1.5 rounded-md px-3 text-xs font-medium md:hidden"
               >
                 <List className="size-4" weight="bold" aria-hidden="true" />
                 <span>Menu</span>
               </Button>
             </DialogTrigger>
-            <DialogContent className="top-3 right-3 left-3 max-h-[calc(100dvh-1.5rem)] w-auto max-w-none translate-x-0 translate-y-0 overflow-y-auto overscroll-contain rounded-2xl p-5 sm:top-4 sm:right-4 sm:left-auto sm:w-80">
-              <DialogHeader className="text-left">
+            <DialogContent className="top-[max(0.75rem,env(safe-area-inset-top,0px))] right-3 left-3 max-h-[calc(100dvh-1.5rem)] w-auto max-w-none translate-x-0 translate-y-0 overflow-y-auto overscroll-contain rounded-xl p-5 sm:top-4 sm:right-4 sm:left-auto sm:w-80">
+              <DialogHeader className="pr-10 text-left">
                 <DialogTitle className="font-display text-base font-semibold">
                   Navigasi SPCA
                 </DialogTitle>
                 <DialogDescription className="text-xs text-muted-foreground">
-                  Jelajahi fitur kurasi foto atau masuk ke workspace.
+                  Lompat ke bagian utama atau masuk ke workspace.
                 </DialogDescription>
               </DialogHeader>
 
               <nav aria-label="Menu mobile" className="flex flex-col gap-1">
-                {NAV_LINKS.map((item) => (
+                {NAV_LINKS.map(({ href, label, hint, Icon }) => (
                   <a
-                    key={item.href}
-                    href={item.href}
+                    key={href}
+                    href={href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+                    className="flex min-h-12 items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-secondary active:bg-secondary/80"
                   >
-                    {item.label}
+                    <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-accent">
+                      <Icon className="size-4" weight="bold" aria-hidden="true" />
+                    </span>
+                    <span className="flex min-w-0 flex-col">
+                      <span className="text-sm font-medium text-foreground">
+                        {label}
+                      </span>
+                      <span className="truncate text-xs text-muted-foreground">
+                        {hint}
+                      </span>
+                    </span>
                   </a>
                 ))}
               </nav>
 
-              <div className="flex items-center justify-between gap-3 border-t border-border pt-3.5">
-                <span className="text-xs font-medium text-muted-foreground">
-                  Tema Tampilan
-                </span>
-                <ThemeToggle />
-              </div>
-
-              <div className="flex flex-col gap-2.5 border-t border-border pt-3.5">
+              <div className="flex flex-col gap-2.5 border-t border-border pt-4">
                 <Button
                   asChild
                   variant={isAuthenticated ? "default" : "highlight"}
@@ -174,7 +196,7 @@ export function LandingNavbar() {
                     {!isAuthenticated ? (
                       <SignIn className="size-4" weight="bold" aria-hidden="true" />
                     ) : null}
-                    <span>{navAuthLabel}</span>
+                    <span>{isAuthenticated ? "Buka Workspace" : "Masuk ke Workspace"}</span>
                     {isAuthenticated ? (
                       <ArrowRight weight="bold" aria-hidden="true" />
                     ) : null}

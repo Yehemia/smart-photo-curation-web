@@ -61,7 +61,7 @@ export function CurationActionBar({
       aria-label="Status kurasi foto"
       className={cn(
         isCompact
-          ? "flex flex-wrap items-center gap-1.5"
+          ? "grid w-full grid-cols-3 gap-1.5"
           : "grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center",
         className
       )}
@@ -79,7 +79,7 @@ export function CurationActionBar({
             onClick={() => onChange(value)}
             className={cn(
               isCompact
-                ? "min-h-11 flex-1 gap-1 px-2 text-xs sm:min-h-9"
+                ? "min-h-11 w-full justify-center gap-1 px-1.5 text-xs sm:min-h-9 sm:px-2"
                 : "min-h-11 px-2.5 text-xs sm:min-h-10 sm:px-4 sm:text-sm",
               isActive && activeClass
             )}

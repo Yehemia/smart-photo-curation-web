@@ -3,7 +3,9 @@ import type { PhotoDetail } from "@/types/photo";
 
 export interface ShowcaseSamplePhoto extends PhotoDetail {
   sessionLabel: string;
+  mobileTabLabel: string;
   helperNote: string;
+  mobileHelperNote: string;
 }
 
 function buildProbabilities(
@@ -27,7 +29,9 @@ export const SHOWCASE_SAMPLES: readonly ShowcaseSamplePhoto[] = [
     id: "showcase-wisuda-042",
     project_id: "showcase-wisuda",
     sessionLabel: "Sesi Wisuda Studio",
+    mobileTabLabel: "Wisuda · 2",
     helperNote: "2 wajah terdeteksi · klik kotak wajah pada foto",
+    mobileHelperNote: "Ketuk kotak wajah di foto",
     filename: "WISUDA_STUDIO_042.JPG",
     mime_type: "image/jpeg",
     file_size: 4_850_000,
@@ -103,7 +107,9 @@ export const SHOWCASE_SAMPLES: readonly ShowcaseSamplePhoto[] = [
     id: "showcase-portrait-018",
     project_id: "showcase-studio",
     sessionLabel: "Potret Personal Rim Light",
+    mobileTabLabel: "Potret · 1",
     helperNote: "1 wajah terdeteksi · ekspresi dominan Happy",
+    mobileHelperNote: "1 wajah · ekspresi Happy",
     filename: "POTRET_STUDIO_018.JPG",
     mime_type: "image/jpeg",
     file_size: 5_210_000,
@@ -153,6 +159,7 @@ export const SHOWCASE_SAMPLES: readonly ShowcaseSamplePhoto[] = [
 export interface WorkflowChapter {
   id: string;
   step: string;
+  shortLabel: string;
   title: string;
   summary: string;
   badgeText: string;
@@ -164,6 +171,7 @@ export const WORKFLOW_CHAPTERS: readonly WorkflowChapter[] = [
   {
     id: "upload",
     step: "01",
+    shortLabel: "Unggah",
     title: "Unggah Batch Langsung ke Object Storage",
     summary:
       "Tarik puluhan foto JPG, PNG, atau WebP sekaligus ke satu project. File asli diunggah langsung via presigned URL tanpa membebani server aplikasi.",
@@ -178,6 +186,7 @@ export const WORKFLOW_CHAPTERS: readonly WorkflowChapter[] = [
   {
     id: "detect",
     step: "02",
+    shortLabel: "Deteksi",
     title: "Deteksi Wajah & Klasifikasi 7 Kelas Ekspresi",
     summary:
       "Worker di latar belakang mendeteksi koordinat wajah ternormalisasi (0..1) lalu menghitung distribusi probabilitas untuk 7 kelas ekspresi.",
@@ -192,6 +201,7 @@ export const WORKFLOW_CHAPTERS: readonly WorkflowChapter[] = [
   {
     id: "curate",
     step: "03",
+    shortLabel: "Kurasi",
     title: "Filter Galeri & Kurasi Keyboard Secepat Kilat",
     summary:
       "Saring foto berdasarkan project, ekspresi, status kurasi, atau keberadaan wajah, lalu putuskan Keep, Reject, atau Pending lewat tombol atau shortcut keyboard.",
@@ -206,6 +216,7 @@ export const WORKFLOW_CHAPTERS: readonly WorkflowChapter[] = [
   {
     id: "export",
     step: "04",
+    shortLabel: "Export",
     title: "Kemas Foto Asli Berstatus Keep ke Arsip ZIP",
     summary:
       "Setelah seleksi final selesai, buat job export ZIP per project. Sistem hanya mengemas file asli resolusi penuh yang ditandai Keep dengan tautan unduh bertenggat.",

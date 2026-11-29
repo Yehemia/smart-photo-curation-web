@@ -71,8 +71,8 @@ function DialogContent({
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
             <Button
               variant="ghost"
-              className="absolute top-2.5 right-2.5"
-              size="icon-sm"
+              className="absolute top-2 right-2"
+              size="icon"
               aria-label="Tutup dialog"
             >
               <X weight="bold" aria-hidden="true" />

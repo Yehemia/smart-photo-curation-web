@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle, Clock, XCircle } from "@phosphor-icons/react";
+import { CheckCircle, XCircle } from "@phosphor-icons/react";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import type { CurationStatus } from "@/types/curation";
@@ -14,7 +14,7 @@ interface CurationActionBarProps {
 }
 
 const ACTIONS: ReadonlyArray<{
-  value: CurationStatus;
+  value: Exclude<CurationStatus, "pending">;
   label: string;
   shortcut: string;
   Icon: typeof CheckCircle;
@@ -36,14 +36,6 @@ const ACTIONS: ReadonlyArray<{
     activeClass:
       "border-status-reject-border bg-status-reject-surface text-status-reject hover:bg-status-reject-surface",
   },
-  {
-    value: "pending",
-    label: "Pending",
-    shortcut: "P",
-    Icon: Clock,
-    activeClass:
-      "border-status-pending-border bg-status-pending-surface text-status-pending hover:bg-status-pending-surface",
-  },
 ];
 
 export function CurationActionBar({
@@ -58,16 +50,18 @@ export function CurationActionBar({
   return (
     <div
       role="group"
-      aria-label="Status kurasi foto"
+      aria-label="Aksi kurasi foto"
       className={cn(
         isCompact
-          ? "grid w-full grid-cols-3 gap-1.5"
-          : "grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center",
+          ? "grid w-full grid-cols-2 gap-2"
+          : "grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center",
         className
       )}
     >
       {ACTIONS.map(({ value, label, shortcut, Icon, activeClass }) => {
         const isActive = status === value;
+        const nextStatus: CurationStatus = isActive ? "pending" : value;
+
         return (
           <Button
             key={value}
@@ -76,11 +70,16 @@ export function CurationActionBar({
             size={isCompact ? "sm" : "default"}
             disabled={disabled}
             aria-pressed={isActive}
-            onClick={() => onChange(value)}
+            title={
+              isActive
+                ? `Batalkan ${label} (kembali ke Pending)`
+                : `Tandai ${label}`
+            }
+            onClick={() => onChange(nextStatus)}
             className={cn(
               isCompact
-                ? "min-h-11 w-full justify-center gap-1 px-1.5 text-xs sm:min-h-9 sm:px-2"
-                : "min-h-11 px-2.5 text-xs sm:min-h-10 sm:px-4 sm:text-sm",
+                ? "min-h-11 w-full justify-center gap-1.5 px-2.5 text-xs sm:min-h-9 sm:px-3"
+                : "min-h-11 px-3 text-xs sm:min-h-10 sm:px-4 sm:text-sm",
               isActive && activeClass
             )}
           >

@@ -204,7 +204,7 @@ export const WORKFLOW_CHAPTERS: readonly WorkflowChapter[] = [
     shortLabel: "Kurasi",
     title: "Filter Galeri & Kurasi Keyboard Secepat Kilat",
     summary:
-      "Saring foto berdasarkan project, ekspresi, status kurasi, atau keberadaan wajah, lalu putuskan Keep, Reject, atau Pending lewat tombol atau shortcut keyboard.",
+      "Saring foto berdasarkan project, ekspresi, status kurasi, atau keberadaan wajah, lalu putuskan Keep atau Reject lewat tombol maupun shortcut keyboard.",
     badgeText: "Manual Control",
     statusTag: "keep",
     highlights: [
